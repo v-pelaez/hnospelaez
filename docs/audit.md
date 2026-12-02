@@ -97,7 +97,7 @@ Home del preview de la rama con Edge headless (playwright-core, `channel: 'msedg
 
 ## Comparativa antes/después
 
-Antes: producción (`hermanospelaez.com`), 2026-11-23. Después: preview de la rama, mediana de 3 ejecuciones, mismas herramientas y condiciones (Lighthouse 12.8.2, Edge headless, mobile y `--preset=desktop`). Informes en [`before/`](./lighthouse/before/README.md) y [`after/`](./lighthouse/after/README.md).
+Antes: producción (`hermanospelaez.com`), 2026-11-23. Después: preview de la rama, mediana de 3 ejecuciones, mismas herramientas y condiciones (Lighthouse 12.8.2, Edge headless, mobile y `--preset=desktop`). Resúmenes y cómo regenerar los informes (no se versionan) en [`before/`](./lighthouse/before/README.md) y [`after/`](./lighthouse/after/README.md).
 
 | Categoría / métrica | Móvil antes | Móvil después | Escritorio antes | Escritorio después |
 | :--- | :--- | :--- | :--- | :--- |

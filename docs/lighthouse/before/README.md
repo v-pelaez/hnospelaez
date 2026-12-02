@@ -16,7 +16,7 @@ Medición del sitio en producción **https://hermanospelaez.com/** el 2026-11-23
 
 Elemento LCP en ambos casos: `<img src="/images/logo.svg">` del hero (sin `fetchpriority`).
 
-Ficheros: `mobile.report.json|html` y `desktop.report.json|html` (informe completo; abre el `.html` en el navegador). No se han guardado capturas aparte: los informes HTML incluyen la captura final y la línea de tiempo.
+Ficheros: los informes completos (`*.report.json|html`) no se versionan (están en `.gitignore`); se generan en local con los comandos de abajo y el `.html`, que incluye la captura final y la línea de tiempo, se abre en el navegador. Al medir de nuevo la producción actual los resultados no tienen por qué coincidir con los de esta tabla.
 
 Reproducir:
 
