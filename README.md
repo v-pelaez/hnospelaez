@@ -21,7 +21,7 @@ This project migrated the company's web presence from **WordPress** to a **Stati
 - **Language:** TypeScript (strict mode + `nuxi typecheck` / `vue-tsc`)
 - **UI & Styling:** Tailwind CSS · PrimeVue 5 (`unstyled: true`)
 - **SEO & Analytics:** `@nuxtjs/sitemap`, `robots.txt`, `nuxt-gtag` (Consent Mode v2)
-- **Deployment:** Static output (`nuxt generate`) served by Cloudflare Workers (static assets)
+- **Deployment:** Prerendered pages served by Cloudflare Workers (static assets); Cloudflare builds with `npm run build`, CI runs `npm run generate` (see [Deployment](#deployment))
 
 ## Auditoría
 
@@ -81,7 +81,7 @@ Build settings in the Cloudflare dashboard (Workers & Pages → `hnospelaez` →
 - Push to any other branch → Cloudflare builds and uploads a new version without deploying it; it is reachable through its preview URL (`*-hnospelaez.<subdomain>.workers.dev`).
 - Domains: `wrangler.jsonc` declares `hermanospelaez.com` as a Custom Domain (a hostname served directly by the Worker) and disables the production `hnospelaez.<subdomain>.workers.dev` URL (`workers_dev: false`). `preview_urls: true` is set explicitly so branch previews stay enabled, because its default can follow `workers_dev`. `www` is not declared: it is handled in the Cloudflare zone.
 - Build output: `routeRules: { "/**": { prerender: true } }` in [`nuxt.config.ts`](./nuxt.config.ts) makes `npm run build` prerender the site's pages into `.output/public`, which Cloudflare serves as static assets. Inside Workers Builds, Nitro (Nuxt's server engine) also generates a server Worker in `.output/server` for requests that match no file, and points Wrangler to `.output/server/wrangler.json`, a config generated from `wrangler.jsonc`.
-- Known limitation: unlike `npm run generate`, `npm run build` does not write `404.html` or `sitemap.xml`. In production the server Worker answers the sitemap, but unknown URLs get a JSON error instead of an HTML 404 page.
+- Known limitation: unlike `npm run generate`, `npm run build` does not write `404.html` or `sitemap.xml`. In production the server Worker answers the sitemap and unknown URLs: requests that ask for HTML (`Accept: text/html`, as browsers do) get a 404 with an HTML page (`Content-Type: text/html`), while other clients (such as `Accept: */*`) get a 404 with a JSON error. Neither of these 404 responses carries the `Strict-Transport-Security` or `Permissions-Policy` headers from [`public/_headers`](./public/_headers) (the home page has them), and the HTML one has no `Content-Security-Policy`.
 - Optional local validation (no login needed): `npm run build && npx wrangler deploy --dry-run`. Prefix the build with `WORKERS_CI=1` (Bash syntax) to reproduce the Workers Builds output.
 - Observability: `observability` is intentionally not enabled in `wrangler.jsonc`. Use Workers Metrics in the dashboard and Cloudflare Web Analytics instead (see D4 in [`docs/audit.md`](./docs/audit.md); that decision assumed a Worker without code, which is not the case with the current build command).
 
