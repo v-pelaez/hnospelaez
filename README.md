@@ -66,13 +66,24 @@ NUXT_PUBLIC_GTAG_ID=G-XXXXXXXXXX
 
 The site is deployed on **Cloudflare Workers with static assets**, using Cloudflare's Git integration (Worker/project `hnospelaez`, custom domain `hermanospelaez.com`). The configuration is versioned in [`wrangler.jsonc`](./wrangler.jsonc).
 
-- Push to `main` → Cloudflare builds (`npm run generate`) and publishes to production.
-- Push to any other branch → Cloudflare builds a preview deployment.
-- Build output directory: `.output/public`.
-- Optional local validation (no login needed): `npm run generate && npx wrangler deploy --dry-run`.
-- Observability: `observability` is intentionally not enabled in `wrangler.jsonc`. This is a static-assets-only Worker with no code, so asset requests do not invoke the Worker and Workers Logs/traces would capture nothing useful. Use Workers Metrics in the dashboard and Cloudflare Web Analytics instead (see D4 in [`docs/audit.md`](./docs/audit.md)).
+Build settings in the Cloudflare dashboard (Workers & Pages → `hnospelaez` → Settings → Build):
 
-**Needs owner:** confirm in the Cloudflare dashboard (Workers & Pages → `hnospelaez` → Settings → Build) that the build command is `npm run generate` and the output directory is `.output/public`, and that hermanospelaez.com keeps being served after this change.
+| Setting | Value |
+| --- | --- |
+| Production branch | `main` (builds for other branches are enabled) |
+| Build command | `npm run build` |
+| Deploy command (`main`) | `npx wrangler deploy` |
+| Version command (other branches) | `npx wrangler versions upload` |
+| Root directory | `/` |
+| Watch paths | include `*`; exclude `node_modules/**`, `.git/` |
+
+- Push to `main` → Cloudflare builds and deploys to production.
+- Push to any other branch → Cloudflare builds and uploads a new version without deploying it; it is reachable through its preview URL (`*-hnospelaez.<subdomain>.workers.dev`).
+- Domains: `wrangler.jsonc` declares `hermanospelaez.com` as a Custom Domain (a hostname served directly by the Worker) and disables the production `hnospelaez.<subdomain>.workers.dev` URL (`workers_dev: false`). `preview_urls: true` is set explicitly so branch previews stay enabled, because its default can follow `workers_dev`. `www` is not declared: it is handled in the Cloudflare zone.
+- Build output: `routeRules: { "/**": { prerender: true } }` in [`nuxt.config.ts`](./nuxt.config.ts) makes `npm run build` prerender the site's pages into `.output/public`, which Cloudflare serves as static assets. Inside Workers Builds, Nitro (Nuxt's server engine) also generates a server Worker in `.output/server` for requests that match no file, and points Wrangler to `.output/server/wrangler.json`, a config generated from `wrangler.jsonc`.
+- Known limitation: unlike `npm run generate`, `npm run build` does not write `404.html` or `sitemap.xml`. In production the server Worker answers the sitemap, but unknown URLs get a JSON error instead of an HTML 404 page.
+- Optional local validation (no login needed): `npm run build && npx wrangler deploy --dry-run`. Prefix the build with `WORKERS_CI=1` (Bash syntax) to reproduce the Workers Builds output.
+- Observability: `observability` is intentionally not enabled in `wrangler.jsonc`. Use Workers Metrics in the dashboard and Cloudflare Web Analytics instead (see D4 in [`docs/audit.md`](./docs/audit.md); that decision assumed a Worker without code, which is not the case with the current build command).
 
 ### Security headers and canonical domain
 
