@@ -2,7 +2,7 @@
 
 Medición del **preview de la rama** (no de producción) el 2026-11-23, con las mismas herramientas y condiciones que el "antes": Lighthouse 12.8.2 (`npx lighthouse@12`), Microsoft Edge headless 158, red y CPU simuladas por defecto, un solo URL.
 
-**URL medida:** https://<preview-url> (Cloudflare Workers preview de la rama `epic/hnos-pelaez-revision-tecnica`, con `_headers` aplicado; verificado con `curl -I`: 200 y `content-security-policy` presente).
+**URL medida:** `<preview-url>` (Cloudflare Workers preview de la rama `epic/hnos-pelaez-revision-tecnica`, con `_headers` aplicado; verificado con `curl -I`: 200 y `content-security-policy` presente).
 
 ## Salvedad: es un preview, no producción
 
@@ -27,13 +27,13 @@ Medición del **preview de la rama** (no de producción) el 2026-11-23, con las 
 
 Ejecuciones individuales (Rendimiento / LCP): móvil 71 / 12,8 s, 69 / 18,6 s, 70 / 12,8 s; escritorio 78 / 4,4 s, 73 / 9,4 s, 77 / 4,6 s. Hay variabilidad notable en el LCP simulado entre ejecuciones.
 
-Ficheros: `mobile.report.json|html` y `desktop.report.json|html` son la ejecución 3 de cada una (la mediana en Rendimiento y LCP); `runs/` contiene el JSON de las 3 ejecuciones de cada dispositivo. Comparativa e interpretación en [`docs/audit.md`](../../audit.md#comparativa-antesdespués).
+Ficheros: los informes completos (`*.report.json|html`) no se versionan (están en `.gitignore`); se generan en local con los comandos de [Reproducir](#reproducir) y el `.html` se abre en el navegador. Cada comando hace una sola ejecución: la tabla recoge la mediana de 3 por dispositivo. Comparativa e interpretación en [`docs/audit.md`](../../audit.md#comparativa-antesdespués).
 
 ## Reproducir
 
 ```bash
 export CHROME_PATH="C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
-U=https://<preview-url>
+U="<preview-url>"   # sustituir por la URL del preview a medir
 npx lighthouse@12 $U --chrome-flags="--headless=new" --output=json --output=html --output-path=docs/lighthouse/after/mobile
 npx lighthouse@12 $U --preset=desktop --chrome-flags="--headless=new" --output=json --output=html --output-path=docs/lighthouse/after/desktop
 ```

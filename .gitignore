@@ -22,3 +22,6 @@ logs
 .env
 .env.*
 !.env.example
+
+# Lighthouse reports: heavy, regenerate them locally
+docs/lighthouse/**/*.report.*
