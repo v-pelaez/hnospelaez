@@ -1,6 +1,6 @@
 <template>
   <div class="container mx-auto px-4 py-32 max-w-4xl min-h-[70vh]">
-    <!-- Botón de retorno al inicio -->
+    <!-- Back-to-home button -->
     <div class="mb-10">
       <NuxtLink
         to="/"

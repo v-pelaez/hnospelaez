@@ -2,8 +2,8 @@
   <section class="relative pt-24 pb-32 flex items-center min-h-[80vh] border-b border-neutral-900">
     <div class="absolute inset-0 z-0 bg-neutral-900 overflow-hidden">
       <!-- 
-        Aplicamos un degradado vertical que aumenta su opacidad en la zona central e inferior 
-        para maximizar el contraste de los textos sin perder el contexto visual superior.
+        Vertical gradient whose opacity increases toward the middle and bottom
+        to maximize text contrast without losing the visual context at the top.
       -->
       <div
         class="absolute inset-0 bg-gradient-to-b from-black/40 via-black/80 to-black/95 z-10"
@@ -56,5 +56,5 @@
 </template>
 
 <script setup lang="ts">
-// Componente estructural, sin dependencias reactivas
+// Structural component, no reactive dependencies
 </script>

@@ -1,5 +1,5 @@
-// Metadatos SEO por página: title, description, canonical, og:* y twitter:*.
-// Lo global (og:site_name, og:locale, og:type, og:image, twitter:card) vive en app.vue.
+// Per-page SEO metadata: title, description, canonical, og:* and twitter:*.
+// Global values (og:site_name, og:locale, og:type, og:image, twitter:card) live in app.vue.
 const SITE_URL = "https://hermanospelaez.com";
 
 export function usePageSeo(opts: {
