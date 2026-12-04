@@ -1,17 +1,17 @@
-// Composable unico para el consentimiento de cookies (Consent Mode v2).
-// Sin consentimiento NO se carga gtag.js (nuxt-gtag en initMode "manual").
+// Single composable for cookie consent (Consent Mode v2).
+// Without consent gtag.js is NOT loaded (nuxt-gtag in initMode "manual").
 const COOKIE_CONSENT_KEY = "hnos_pelaez_cookie_consent";
 
 type ConsentChoice = "accepted" | "rejected" | null;
 
 export function useCookieConsent() {
   const { gtag, initialize } = useGtag();
-  // Estado compartido entre banner, footer y /cookies
+  // State shared between the banner, the footer and /cookies
   const choice = useState<ConsentChoice>("cookie-consent-choice", () => null);
   const isBannerVisible = useState<boolean>("cookie-consent-visible", () => false);
   const loaded = useState<boolean>("cookie-consent-loaded", () => false);
 
-  // Solo se concede analytics_storage; ad_* permanecen denied (no hay publicidad)
+  // Only analytics_storage is granted; ad_* stay denied (there is no advertising)
   const applyConsent = (value: ConsentChoice): void => {
     if (value === "accepted") {
       if (!loaded.value) {
@@ -28,14 +28,14 @@ export function useCookieConsent() {
     try {
       localStorage.setItem(COOKIE_CONSENT_KEY, value);
     } catch {
-      // almacenamiento no disponible: la eleccion solo vale para esta sesion
+      // storage unavailable: the choice only applies to this session
     }
     choice.value = value;
     isBannerVisible.value = false;
     applyConsent(value);
   };
 
-  // Lee la eleccion guardada (solo cliente) y la aplica
+  // Reads the saved choice (client only) and applies it
   const init = (): void => {
     let stored: string | null;
     try {
@@ -51,7 +51,7 @@ export function useCookieConsent() {
     }
   };
 
-  // Reabre el banner para cambiar o revocar la decision
+  // Reopens the banner to change or revoke the decision
   const openSettings = (): void => {
     isBannerVisible.value = true;
   };

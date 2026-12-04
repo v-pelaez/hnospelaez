@@ -23,11 +23,11 @@ This project migrated the company's web presence from **WordPress** to a **Stati
 - **SEO & Analytics:** `@nuxtjs/sitemap`, `robots.txt`, `nuxt-gtag` (Consent Mode v2)
 - **Deployment:** Static output (`nuxt generate`) served by Cloudflare Workers (static assets)
 
-## Auditoría
+## Audit
 
-Estado inicial del repositorio y hallazgos priorizados: [`docs/audit.md`](./docs/audit.md). Mediciones Lighthouse: [antes](./docs/lighthouse/before/README.md) (producción) y [después](./docs/lighthouse/after/README.md) (preview de la rama). Comparativa y estado final de cada hallazgo: [`docs/audit.md`](./docs/audit.md#comparativa-antesdespués).
+Initial state of the repository and prioritized findings: [`docs/audit.md`](./docs/audit.md). Lighthouse measurements: [before](./docs/lighthouse/before/README.md) (production) and [after](./docs/lighthouse/after/README.md) (branch preview). Comparison and final status of each finding: [`docs/audit.md`](./docs/audit.md#beforeafter-comparison).
 
-Resumen (móvil, Rendimiento / Accesibilidad / Buenas prácticas / SEO): 67 / 95 / 82 / 92 antes; 70 / 100 / 100 / 69 después (el SEO del preview baja solo por el `noindex` de `workers.dev`; remedir en producción). Hay hallazgos pendientes del dueño (redirección www, robots.txt gestionado por Cloudflare, ID de GA en las variables de build, textos legales).
+Summary (mobile, Performance / Accessibility / Best practices / SEO): 67 / 95 / 82 / 92 before; 70 / 100 / 100 / 69 after (the preview's SEO score drops only because of the `noindex` on `workers.dev`; re-measure in production). Some findings are pending from the owner (www redirect, robots.txt managed by Cloudflare, GA ID in the build variables, legal texts).
 
 ## Local Development
 

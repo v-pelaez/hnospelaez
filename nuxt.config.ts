@@ -1,17 +1,17 @@
-// Configuración base de Nuxt para generar el sitio estático (SSG)
+// Base Nuxt configuration to generate the static site (SSG)
 export default defineNuxtConfig({
 
-  // Establezco la fecha de compatibilidad para evitar cambios abruptos en futuras actualizaciones
+  // Set the compatibility date to avoid abrupt changes in future updates
   compatibilityDate: "2026-07-29",
 
   modules: ["@nuxt/eslint", "@nuxtjs/tailwindcss", "@primevue/nuxt-module", "nuxt-gtag", "@nuxtjs/sitemap"],
 
-  // Dominio canónico (apex); lo usa @nuxtjs/sitemap
+  // Canonical domain (apex); used by @nuxtjs/sitemap
   site: {
     url: "https://hermanospelaez.com",
   },
 
-  // Páginas legales con noindex: fuera del sitemap
+  // Legal pages with noindex: excluded from the sitemap
   sitemap: {
     exclude: ["/aviso-legal", "/cookies", "/politica-privacidad"],
   },
@@ -22,20 +22,20 @@ export default defineNuxtConfig({
     },
   },
 
-  // Fuerzo el modo de pre-renderizado para todas las rutas para garantizar el mejor SEO
+  // Force prerendering for all routes to ensure the best SEO
   routeRules: {
     "/**": { prerender: true },
   },
 
-  // typeCheck se mantiene en false en dev para no bloquear Vite; el chequeo se hace con `npm run typecheck` (y `npm run check`)
-  // Mantengo TypeScript estricto, pero delego el chequeo en tiempo real para evitar bloqueos del servidor Vite
+  // typeCheck stays false in dev so it does not block Vite; checking is done with `npm run typecheck` (and `npm run check`)
+  // TypeScript stays strict, but real-time checking is delegated elsewhere to avoid blocking the Vite server
   typescript: {
     strict: true,
     typeCheck: false,
   },
   gtag: {
     id: process.env.NUXT_PUBLIC_GTAG_ID || "",
-    // No cargar gtag.js hasta que el usuario acepte (lo hace useCookieConsent)
+    // Do not load gtag.js until the user accepts (useCookieConsent does it)
     initMode: "manual",
     initCommands: [
       [

@@ -1,6 +1,6 @@
 <template>
   <div class="container mx-auto px-4 py-32 max-w-4xl min-h-[70vh]">
-    <!-- Botón de retorno al inicio -->
+    <!-- Back-to-home button -->
     <div class="mb-10">
       <NuxtLink
         to="/"
@@ -10,10 +10,10 @@
         Volver al inicio
       </NuxtLink>
     </div>
-    <!-- Titulo principal en blanco puro -->
+    <!-- Main title in pure white -->
     <h1 class="text-5xl font-bold text-white mb-12 tracking-tight">Aviso Legal</h1>
 
-    <!-- Contenedor semantico con texto gris claro y tipografia grande -->
+    <!-- Semantic container with light gray text and large typography -->
     <div class="text-neutral-300 text-lg leading-relaxed space-y-10">
       <section>
         <h2 class="text-2xl font-bold text-white mb-4">1. Datos Identificativos</h2>

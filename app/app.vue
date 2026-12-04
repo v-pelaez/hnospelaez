@@ -1,7 +1,7 @@
 <template>
   <!-- 
-    Cambio el fondo a neutral-950 (casi negro), el texto base a neutral-200 (gris claro para no fatigar la vista) 
-    y aumento el tamaño base de la fuente usando text-lg o antialiased para mayor nitidez.
+    Background is neutral-950 (almost black) and base text is neutral-200 (light gray, to avoid eye strain).
+    Base font size is increased with text-lg and antialiased for sharper rendering.
   -->
   <div
     class="min-h-screen bg-neutral-950 font-sans text-neutral-200 text-lg antialiased flex flex-col relative"
@@ -21,9 +21,9 @@
 <script setup lang="ts">
 import { useHead, useSeoMeta } from "#imports";
 
-// Datos estructurados para Google (LocalBusiness). Dirección y teléfono idénticos
-// al aviso legal y a ContactSection; horario tomado de ContactSection.
-// Pendiente del dueño (no constan en el código, no se inventan): sameAs (redes), geo, priceRange.
+// Structured data for Google (LocalBusiness). Address and phone are identical
+// to the legal notice and ContactSection; opening hours are taken from ContactSection.
+// Pending from the owner (not present in the code, so not invented): sameAs (social profiles), geo, priceRange.
 const SITE_URL = "https://hermanospelaez.com";
 const businessSchema = {
   "@context": "https://schema.org",
@@ -56,7 +56,7 @@ const businessSchema = {
   ],
 };
 
-// Metadatos globales; title/description/canonical/og:title/og:url los define cada página (usePageSeo)
+// Global metadata; title/description/canonical/og:title/og:url are set by each page (usePageSeo)
 useHead({
   htmlAttrs: { lang: "es" },
   meta: [
@@ -90,10 +90,10 @@ html {
 }
 
 /*
-  Kill-switch PrimeUI: el módulo de PrimeUI inyecta un host (#p-license-host, z-index máximo)
-  con un aviso rojo "Invalid PrimeUI License" que tapa el botón "Aceptar" del banner de cookies.
-  Comprobado con generate + servidor local + Edge headless: sin esta regla el aviso aparece.
-  Se mantiene hasta retirar @primevue/nuxt-module (no se usa ningún componente; ver audit.md C6).
+  PrimeUI kill-switch: the PrimeUI module injects a host (#p-license-host, maximum z-index)
+  with a red "Invalid PrimeUI License" notice that covers the "Aceptar" button of the cookie banner.
+  Verified with generate + local server + headless Edge: without this rule the notice appears.
+  Keep it until @primevue/nuxt-module is removed (no component is used; see audit.md C6).
 */
 div[style*="z-index: 99999"],
 div[style*="z-index: 2147483647"] {

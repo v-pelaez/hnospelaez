@@ -7,13 +7,13 @@
 
       <div class="relative flex overflow-hidden mask-edges">
         <div class="flex gap-8 w-max animate-marquee hover:pause-animation">
-          <!-- Bucle 1 -->
+          <!-- Loop 1 -->
           <div
             v-for="client in trustedClients"
             :key="'first-' + client.id"
             class="w-56 flex-shrink-0 flex items-center justify-center p-8 border border-neutral-800 rounded-xl bg-neutral-900 aspect-[3/2] grayscale hover:grayscale-0 transition-all duration-300"
           >
-            <!-- Añadimos la funcion getAssetPath al src -->
+            <!-- Use the getAssetPath function in the src -->
             <img
               :src="getAssetPath(client.logoUrl)"
               :alt="client.name"
@@ -25,14 +25,14 @@
             />
           </div>
 
-          <!-- Bucle 2: duplicado visual del carrusel, oculto a lectores de pantalla -->
+          <!-- Loop 2: visual duplicate of the carousel, hidden from screen readers -->
           <div
             v-for="client in trustedClients"
             :key="'second-' + client.id"
             aria-hidden="true"
             class="w-56 flex-shrink-0 flex items-center justify-center p-8 border border-neutral-800 rounded-xl bg-neutral-900 aspect-[3/2] grayscale hover:grayscale-0 transition-all duration-300"
           >
-            <!-- Añadimos la funcion getAssetPath al src -->
+            <!-- Use the getAssetPath function in the src -->
             <img
               :src="getAssetPath(client.logoUrl)"
               alt=""
@@ -52,17 +52,17 @@
 <script setup lang="ts">
 import { trustedClients } from "~/data/clients";
 
-// Extraemos la configuracion del entorno para leer el baseURL actual
+// Read the environment config to get the current baseURL
 const config = useRuntimeConfig();
 
-// Funcion para componer la ruta dinamicamente y evitar el error 404
+// Builds the path dynamically to avoid 404 errors
 const getAssetPath = (path: string): string => {
   const base = config.app.baseURL;
 
-  // Si estamos en la raiz (ej. con tu dominio ya conectado), devolvemos la ruta tal cual
+  // At the root (e.g. with the domain already connected), return the path as is
   if (base === "/") return path;
 
-  // Si estamos en una subcarpeta (ej. GitHub Pages sin dominio), unimos el baseURL y la ruta
+  // In a subfolder (e.g. GitHub Pages without a domain), join the baseURL and the path
   return `${base}${path.startsWith("/") ? path.slice(1) : path}`;
 };
 </script>

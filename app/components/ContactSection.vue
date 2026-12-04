@@ -8,16 +8,16 @@
       </p>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16 text-left">
-        <!-- Card de Contacto -->
+        <!-- Contact card -->
         <div
           class="bg-neutral-950 p-8 rounded-2xl shadow-lg border border-neutral-800 hover:border-neutral-700 transition-colors flex flex-col justify-center gap-8"
         >
-          <!-- Telefono -->
+          <!-- Phone -->
           <div class="flex items-center gap-5">
             <div
               class="w-14 h-14 rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center flex-shrink-0 text-neutral-400"
             >
-              <!-- Icono de Telefono -->
+              <!-- Phone icon -->
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
@@ -44,7 +44,7 @@
             <div
               class="w-14 h-14 rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center flex-shrink-0 text-neutral-400"
             >
-              <!-- Icono de Correo -->
+              <!-- Email icon -->
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
@@ -61,7 +61,7 @@
               </svg>
             </div>
 
-            <!-- Aplico min-w-0 para que el flexbox respete el truncate -->
+            <!-- min-w-0 makes the flexbox respect truncate -->
             <div class="flex-1 min-w-0">
               <p class="text-sm text-neutral-400 font-medium mb-1">Email</p>
               <p class="text-lg text-white font-medium truncate" :title="emailAddress">
@@ -69,7 +69,7 @@
               </p>
             </div>
 
-            <!-- Boton de accion minimalista con iconos dinámicos -->
+            <!-- Minimalist action button with dynamic icons -->
             <button
               :title="isEmailCopied ? '¡Copiado!' : 'Copiar al portapapeles'"
               :class="[
@@ -80,7 +80,7 @@
               ]"
               @click="copyEmailToClipboard"
             >
-              <!-- Icono de Copiar -->
+              <!-- Copy icon -->
               <svg
                 v-if="!isEmailCopied"
                 xmlns="http://www.w3.org/2000/svg"
@@ -96,7 +96,7 @@
                   d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75"
                 />
               </svg>
-              <!-- Icono de Check -->
+              <!-- Check icon -->
               <svg
                 v-else
                 xmlns="http://www.w3.org/2000/svg"
@@ -112,7 +112,7 @@
           </div>
         </div>
 
-        <!-- Card de Horario -->
+        <!-- Opening hours card -->
         <div
           class="bg-neutral-950 p-8 rounded-2xl shadow-lg border border-neutral-800 hover:border-neutral-700 transition-colors flex flex-col justify-center gap-8"
         >
@@ -120,7 +120,7 @@
             <div
               class="w-14 h-14 rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center flex-shrink-0 text-neutral-400"
             >
-              <!-- Icono de Reloj -->
+              <!-- Clock icon -->
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
@@ -145,7 +145,7 @@
         </div>
       </div>
 
-      <!-- Ajusto el boton de WhatsApp para usar los mismos estilos y un verde mas formal -->
+      <!-- WhatsApp button reuses the same styles with a more formal green -->
       <a
         :href="whatsappLink"
         target="_blank"
@@ -166,7 +166,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 
-// Mantengo la variable raw para la URL, y creo una formateada para la vista
+// Keep the raw variable for the URL and create a formatted one for display
 const rawPhone: string = "34635518659";
 const formattedPhone: string = "+34 635 51 86 59";
 const emailAddress: string = "carpinteriahermanospelaez@gmail.com";
@@ -175,13 +175,13 @@ const defaultMessage: string =
 
 const isEmailCopied = ref<boolean>(false);
 
-// Genero la URL para la API de WhatsApp de forma reactiva
+// Build the WhatsApp API URL reactively
 const whatsappLink = computed<string>(() => {
   const encodedMessage = encodeURIComponent(defaultMessage);
   return `https://wa.me/${rawPhone}?text=${encodedMessage}`;
 });
 
-// Metodo asincrono para interactuar con la API del portapapeles
+// Async method to interact with the clipboard API
 const copyEmailToClipboard = async (): Promise<void> => {
   try {
     await navigator.clipboard.writeText(emailAddress);

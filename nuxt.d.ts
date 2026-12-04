@@ -8,5 +8,5 @@ declare module '@nuxt/schema' {
   }
 }
 
-// Exportamos un objeto vacío para asegurar que TypeScript lo trate como un módulo externo
+// Export an empty object so TypeScript treats this file as an external module
 export {}

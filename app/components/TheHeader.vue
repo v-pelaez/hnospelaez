@@ -1,10 +1,10 @@
 <template>
-  <!-- Cabecera principal -->
+  <!-- Main header -->
   <header
     class="fixed w-full top-0 z-40 bg-neutral-950/90 backdrop-blur-md border-b border-neutral-900 transition-all duration-300"
   >
     <div class="container mx-auto px-4 h-24 flex items-center justify-between">
-      <!-- Enlace al inicio y logo -->
+      <!-- Link to the home page and logo -->
       <NuxtLink
         to="/"
         class="relative z-50 flex items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F3A328] focus-visible:outline-offset-4"
@@ -18,14 +18,14 @@
         />
       </NuxtLink>
 
-      <!-- Navegacion de Escritorio -->
+      <!-- Desktop navigation -->
       <nav class="hidden md:flex gap-10 text-lg font-medium text-neutral-400 items-center h-full">
         <NuxtLink to="/#about" class="hover:text-white transition-colors">El Taller</NuxtLink>
         <NuxtLink to="/#clients" class="hover:text-white transition-colors">Clientes</NuxtLink>
         <NuxtLink to="/#contact" class="hover:text-white transition-colors">Contacto</NuxtLink>
       </nav>
 
-      <!-- Boton hamburguesa para Movil (Solo se muestra cuando esta cerrado) -->
+      <!-- Hamburger button for mobile (only shown while the menu is closed) -->
       <button
         class="md:hidden text-neutral-300 hover:text-white p-2 relative z-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F3A328] transition-colors"
         ref="openButton"
@@ -52,7 +52,7 @@
     </div>
   </header>
 
-  <!-- Usamos Teleport para renderizar la capa en el <body> y evitar bloqueos de CSS -->
+  <!-- Teleport renders the layer in the <body> to avoid CSS stacking/clipping issues -->
   <Teleport to="body">
     <Transition
       enter-active-class="transition-opacity duration-300"
@@ -70,7 +70,7 @@
         class="fixed inset-0 bg-neutral-950/95 backdrop-blur-xl z-50 md:hidden flex flex-col pt-32 px-8"
         @keydown.esc="closeMobileMenu"
       >
-        <!-- Boton de cierre de la navegacion movil -->
+        <!-- Close button for the mobile navigation -->
         <button
           ref="closeButton"
           class="absolute top-8 right-6 text-neutral-300 hover:text-white p-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F3A328] transition-colors"
@@ -121,24 +121,24 @@
 <script setup lang="ts">
 import { nextTick, ref } from "vue";
 
-// Estado de visualizacion para el menu
+// Visibility state of the menu
 const isMobileMenuOpen = ref<boolean>(false);
 const openButton = ref<HTMLButtonElement | null>(null);
 const closeButton = ref<HTMLButtonElement | null>(null);
 
-// Abre el menu movil y bloquea el desplazamiento vertical del documento
+// Opens the mobile menu and locks the document's vertical scrolling
 const openMobileMenu = (): void => {
   isMobileMenuOpen.value = true;
   document.body.style.overflow = "hidden";
-  // Lleva el foco al boton de cierre para que el teclado opere dentro del menu
+  // Moves focus to the close button so the keyboard operates inside the menu
   void nextTick(() => closeButton.value?.focus());
 };
 
-// Cierra el menu movil y restaura el comportamiento normal del scroll
+// Closes the mobile menu and restores normal scrolling
 const closeMobileMenu = (): void => {
   isMobileMenuOpen.value = false;
   document.body.style.overflow = "";
-  // Devuelve el foco al boton que abrio el menu
+  // Returns focus to the button that opened the menu
   void nextTick(() => openButton.value?.focus());
 };
 </script>
