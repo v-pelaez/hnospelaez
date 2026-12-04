@@ -36,7 +36,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-// Calculo el año actual dinamicamente para que el copyright nunca quede desactualizado
+// Compute the current year dynamically so the copyright is never outdated
 const { openSettings } = useCookieConsent();
 
 const currentYear = computed(() => new Date().getFullYear());
