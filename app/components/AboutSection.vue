@@ -5,9 +5,9 @@
         Nuestra Filosofía
       </h2>
 
-      <!-- Contenedor superior: Textos historicos + Collage fotografico rectificado -->
+      <!-- Top container: historical texts + corrected photo collage -->
       <div class="flex flex-col lg:flex-row gap-16 items-center mb-20">
-        <!-- Columna izquierda: Copy optimizado con herencia familiar -->
+        <!-- Left column: copy optimized around the family heritage -->
         <div class="lg:w-1/2 text-xl text-neutral-300 space-y-8 leading-relaxed">
           <p>
             En Hnos. Peláez no fabricamos muebles; creamos piezas con alma. Como empresa familiar
@@ -21,11 +21,11 @@
           </p>
         </div>
 
-        <!-- Columna derecha: Grid asimetrico con la foto del fundador -->
+        <!-- Right column: asymmetric grid with the founder's photo -->
         <div class="lg:w-1/2 grid grid-cols-2 gap-4 w-full">
           <div class="space-y-4 mt-8 lg:mt-12">
             <div class="space-y-4 mt-8 lg:mt-12">
-              <!-- Tarjeta con imagen del fundador y overlay de texto -->
+              <!-- Card with the founder's image and a text overlay -->
               <div
                 class="relative group overflow-hidden rounded-sm shadow-lg border border-neutral-800"
               >
@@ -39,12 +39,12 @@
                   class="w-full h-80 object-cover transition-transform duration-700 group-hover:scale-105"
                 />
 
-                <!-- Degradado más contenido -->
+                <!-- More subtle gradient -->
                 <div
                   class="absolute inset-0 bg-gradient-to-t from-neutral-950/80 via-transparent to-transparent"
                 ></div>
 
-                <!-- Texto que separa la identidad del fundador de la fecha de la foto -->
+                <!-- Text separating the founder's identity from the photo's date -->
                 <div class="absolute bottom-0 left-0 p-6">
                   <p class="text-white font-bold text-2xl tracking-tight">Alfonso Peláez</p>
                   <p class="text-neutral-300 text-sm uppercase tracking-[0.2em] mt-1">
@@ -55,7 +55,7 @@
             </div>
           </div>
 
-          <!-- Segunda columna: Imagenes del taller actual para equilibrar -->
+          <!-- Second column: images of the current workshop for balance -->
           <div class="space-y-4">
             <img
               src="/images/taller-3.webp"
@@ -79,7 +79,7 @@
         </div>
       </div>
 
-      <!-- Contenedor inferior: Tarjetas de valor -->
+      <!-- Bottom container: value cards -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
         <div
           v-for="feature in workshopFeatures"
@@ -97,14 +97,14 @@
 <script setup lang="ts">
 import { ref } from "vue";
 
-// Interfaz estricta para definir la estructura de las tarjetas de filosofia
+// Strict interface defining the structure of the philosophy cards
 interface WorkshopFeature {
   id: string;
   title: string;
   description: string;
 }
 
-// Inicializacion de las caracteristicas del taller
+// Initialization of the workshop's features
 const workshopFeatures = ref<WorkshopFeature[]>([
   {
     id: "tradition",

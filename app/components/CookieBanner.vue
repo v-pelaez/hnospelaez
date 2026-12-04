@@ -46,7 +46,7 @@
 <script setup lang="ts">
 import { onMounted } from "vue";
 
-// La logica de consentimiento vive en el composable useCookieConsent
+// The consent logic lives in the useCookieConsent composable
 const { isBannerVisible, init, accept, reject } = useCookieConsent();
 
 onMounted(() => {
@@ -55,7 +55,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* Transicion suave para la aparicion y desaparicion del banner */
+/* Smooth transition for the banner appearing and disappearing */
 .fade-enter-active,
 .fade-leave-active {
   transition:
