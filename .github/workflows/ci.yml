@@ -8,9 +8,11 @@ on:
 permissions:
   contents: read
 
+# A new push cancels the previous run of the same branch, except on `main`:
+# there the run may be uploading the site, and an rsync cut halfway would leave it half updated.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   quality:
@@ -19,6 +21,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       # Nuxt 4 requires Node ^22.22.3 || ^24.15.0 (Node 20 is not supported).
       - uses: actions/setup-node@v4
@@ -31,6 +35,125 @@ jobs:
       - name: Check (lint, format and typecheck)
         run: npm run check
 
-      # NUXT_PUBLIC_GTAG_ID is intentionally not set: no secrets in PR builds.
+      # The Google Analytics ID is public (it ends up in the HTML), so it is a repository
+      # variable, not a secret. Only the build that goes live (push to main) gets it:
+      # pull requests and `dev` build without analytics.
       - name: Generate static site
+        env:
+          NUXT_PUBLIC_GTAG_ID: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.NUXT_PUBLIC_GTAG_ID || '' }}
         run: npm run generate
+
+      # The deploy job uploads exactly this build. Hidden files are included
+      # (the action skips them by default).
+      - name: Save the generated site
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: .output/public
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  # Deploy to the VPS. Off unless the repository variable HNOSPELAEZ_DEPLOY is `true`;
+  # otherwise the job is skipped and the workflow stays green.
+  deploy:
+    needs: quality
+    if: vars.HNOSPELAEZ_DEPLOY == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # The deploy secrets live in this environment, which only accepts the main branch
+    environment: production
+    permissions:
+      contents: read
+    # One deploy at a time, and never cut halfway
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: site/
+
+      # `tr` removes the CR characters of a secret saved from Windows.
+      # `ssh-keygen -lf` fails here, with a readable error, if DEPLOY_KNOWN_HOSTS is empty or malformed.
+      - name: Set up SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keygen -lf ~/.ssh/known_hosts
+
+      # `concurrency` stops two deploys at once but does not keep them in order: an older run
+      # waiting in the queue (or a `gh run rerun` of an old commit) could overwrite a newer build.
+      # So the site is only uploaded if this commit is still the tip of `main`.
+      - name: Check this commit is still the tip of main
+        id: tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tip=$(gh api "repos/${{ github.repository }}/commits/main" -H 'Accept: application/vnd.github.sha')
+          if [ "$tip" = "${{ github.sha }}" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Deploy skipped: main moved on to $tip, newer than ${{ github.sha }}"
+          fi
+
+      # On the server this key can only write into /opt/services/hermanospelaez (rrsync -wo):
+      # the empty path after `:` is that folder. Without -p/-o/-g, files take the server's default
+      # modes and nginx can read them. --delete-delay --delay-updates move the new files into place
+      # at the end and delete the old ones after that, so no HTML ever points at a missing `_nuxt` file.
+      - name: Upload the site
+        if: steps.tip.outputs.current == 'true'
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+        run: |
+          rsync -rlz --delete-delay --delay-updates \
+            -e "ssh -p $DEPLOY_PORT -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes" \
+            site/ "hermanospelaez-deploy@$DEPLOY_HOST:"
+
+      # Each URL must return exactly the expected code (200 unless another one is given).
+      - name: Smoke test
+        if: steps.tip.outputs.current == 'true'
+        env:
+          GTAG_ID: ${{ vars.NUXT_PUBLIC_GTAG_ID }}
+        run: |
+          base=https://hermanospelaez.com
+          check() {
+            echo "GET $1 (expects ${2:-200})"
+            code=$(curl -sS --retry 5 --retry-delay 5 -o "${3:-/dev/null}" -w '%{http_code}' "$1") || true
+            echo "HTTP $code"
+            [ "$code" = "${2:-200}" ]
+          }
+          check "$base/" 200 home.html
+          check "$base/aviso-legal"
+          check "$base/cookies"
+          check "$base/politica-privacidad"
+          check "$base/sitemap.xml"
+          check "$base/robots.txt"
+          asset=$(grep -oE '/_nuxt/[A-Za-z0-9._-]+\.js' home.html | head -n 1)
+          [ -n "$asset" ] || { echo "No _nuxt JS found on the home page"; exit 1; }
+          check "$base$asset"
+          # An unknown path returns 404 with the site's own page, not nginx's default one
+          check "$base/smoke-test-missing-page" 404 notfound.html
+          grep -q '/_nuxt/' notfound.html || { echo "The 404 page is not the site's 404.html"; exit 1; }
+          # The site serves this build, not the previous one: the live build id is the artifact's
+          expected=$(jq -r .id site/_nuxt/builds/latest.json)
+          live=$(curl -sS --retry 5 --retry-delay 5 "$base/_nuxt/builds/latest.json" | jq -r .id)
+          echo "Expected build: $expected / live: $live"
+          [ -n "$expected" ] && [ "$expected" = "$live" ]
+          # Analytics: the live HTML carries the configured ID, so the site never goes live without it unnoticed
+          if [ -n "$GTAG_ID" ]; then
+            grep -qF "id:\"$GTAG_ID\"" home.html || { echo "The live HTML does not carry the Google Analytics ID"; exit 1; }
+            echo "Google Analytics ID present"
+          else
+            echo "::warning::NUXT_PUBLIC_GTAG_ID is not set: the site is live without Google Analytics"
+          fi
