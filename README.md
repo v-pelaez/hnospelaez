@@ -69,6 +69,8 @@ NUXT_PUBLIC_GTAG_ID=G-XXXXXXXXXX
 
 Cloudflare Workers hosted the site before and `wrangler.jsonc` no longer exists; pushes to `dev` and pull requests are not deployed anywhere.
 
+- 404 page: `npm run generate` also emits `.output/public/404.html`, rendered from [`app/error.vue`](./app/error.vue) (`noindex`, not in the sitemap, root-absolute asset URLs so it works at any path depth). The web server must return it for unknown URLs (nginx: `error_page 404 /404.html;`). `experimental.prerenderErrorPages` in `nuxt.config.ts` is what makes Nuxt server-render it instead of emitting an empty client-only shell.
+
 ### Image published to GHCR
 
 On every push to `main`, the `publish-image` job packages the exact site that passed the checks as an image, so a server can pull it and verify where it came from instead of trusting files pushed to it.
