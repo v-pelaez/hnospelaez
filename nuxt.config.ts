@@ -27,6 +27,12 @@ export default defineNuxtConfig({
     "/**": { prerender: true },
   },
 
+  // By default `nuxt generate` emits 404.html as an empty client-only shell. This renders app/error.vue
+  // on the server so 404.html is real HTML (with the noindex meta) that the web server returns for unknown URLs.
+  experimental: {
+    prerenderErrorPages: [404],
+  },
+
   // typeCheck stays false in dev so it does not block Vite; checking is done with `npm run typecheck` (and `npm run check`)
   // TypeScript stays strict, but real-time checking is delegated elsewhere to avoid blocking the Vite server
   typescript: {
