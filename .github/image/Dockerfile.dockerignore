@@ -1,0 +1,10 @@
+# BuildKit reads `<Dockerfile name>.dockerignore` next to the Dockerfile, so this file is the
+# one used even though the build context is another folder (image-context/, which holds `site/`).
+# Patterns are relative to the build context; `**/` also matches the context root.
+
+# Secrets and git metadata must never end up in a published image
+**/.env*
+**/.git
+# Leftovers that are never part of a generated site
+**/node_modules
+**/.DS_Store
