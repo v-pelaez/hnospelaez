@@ -69,6 +69,7 @@ The site is deployed on **Cloudflare Workers with static assets**, using Cloudfl
 - Push to `main` → Cloudflare builds (`npm run generate`) and publishes to production.
 - Push to any other branch → Cloudflare builds a preview deployment.
 - Build output directory: `.output/public`.
+- 404 page: `npm run generate` also emits `.output/public/404.html`, rendered from [`app/error.vue`](./app/error.vue) (`noindex`, not in the sitemap, root-absolute asset URLs so it works at any path depth). The web server must return it for unknown URLs (nginx: `error_page 404 /404.html;`). `experimental.prerenderErrorPages` in `nuxt.config.ts` is what makes Nuxt server-render it instead of emitting an empty client-only shell.
 - Optional local validation (no login needed): `npm run generate && npx wrangler deploy --dry-run`.
 - Observability: `observability` is intentionally not enabled in `wrangler.jsonc`. This is a static-assets-only Worker with no code, so asset requests do not invoke the Worker and Workers Logs/traces would capture nothing useful. Use Workers Metrics in the dashboard and Cloudflare Web Analytics instead (see D4 in [`docs/audit.md`](./docs/audit.md)).
 
