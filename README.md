@@ -75,7 +75,7 @@ On every push to `main`, the `publish-image` job packages the exact site that pa
 
 What the job does:
 
-1. Takes the generated site from the `quality` job (built with the Analytics ID) and writes `version.json` at its root, so `https://hermanospelaez.com/version.json` answers `{"commit": "<full sha>"}`.
+1. Takes the generated site from the `quality` job (built with the Analytics ID) and writes `version.json` at its root, containing `{"commit": "<full sha>"}`. The file exists only inside the image: the current rsync deploy does not upload it, so `https://hermanospelaez.com/version.json` will answer only once the site is deployed from the image.
 2. Builds an image `FROM scratch` with the files in `/site/` (see [`.github/image/Dockerfile`](./.github/image/Dockerfile)). It has no `CMD`: it is never run, only unpacked. The build receives no secrets, and [`Dockerfile.dockerignore`](./.github/image/Dockerfile.dockerignore) keeps `.env*` and `.git` out of it.
 3. Pushes it by digest, checks its contents with [`.github/scripts/verify-image-contents.sh`](./.github/scripts/verify-image-contents.sh) (no symlinks or hard links, no `.env*` or `.git` entries, `version.json` names the commit, the home page carries the Analytics ID), and only then gives it the tag.
 4. Creates a build provenance attestation for the image digest and stores it in the registry.

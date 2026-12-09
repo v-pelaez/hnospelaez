@@ -88,8 +88,10 @@ jobs:
           name: site
           path: image-context/site/
 
-      # Lets anyone, and the server, see which commit a running site comes from:
-      # https://hermanospelaez.com/version.json
+      # Lets anyone, and the server, see which commit a running site comes from. The file exists
+      # only inside the image: the current rsync deploy (the `deploy` job below) does not upload
+      # it, so https://hermanospelaez.com/version.json will answer only once the site is
+      # deployed from this image.
       - name: Write version.json
         env:
           COMMIT: ${{ github.sha }}
@@ -138,13 +140,19 @@ jobs:
           bash .github/scripts/verify-image-contents.sh image.tar "$COMMIT" "$GTAG_ID"
 
       # The tag is per commit, so running this again for an older commit never moves the tag of
-      # a newer one. The tag points at the manifest verified above; the digest is checked after.
+      # a newer one. The tag must point at the manifest verified above, byte for byte.
+      # `--prefer-index=false` matters: by default, when given a single image, `imagetools create`
+      # wraps it in a new image index (a list of manifests), and that index has its own digest,
+      # different from the verified one. The tag would then point at something that was never
+      # verified or attested. With the flag, the manifest is copied as is and the digest stays
+      # the same. The digest is compared after anyway, so any difference fails the job before
+      # the attestation step runs.
       - name: Tag the verified image
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
           TAG: sha-${{ github.sha }}
         run: |
-          docker buildx imagetools create --tag "$IMAGE:$TAG" "$IMAGE@$DIGEST"
+          docker buildx imagetools create --prefer-index=false --tag "$IMAGE:$TAG" "$IMAGE@$DIGEST"
           tagged=$(docker buildx imagetools inspect "$IMAGE:$TAG" --format '{{.Manifest.Digest}}')
           echo "$IMAGE:$TAG -> $tagged"
           [ "$tagged" = "$DIGEST" ] || { echo "::error::The tag points at $tagged, not at the verified $DIGEST"; exit 1; }
