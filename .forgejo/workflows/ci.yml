@@ -1,0 +1,61 @@
+# Checks for every pull request, on the Forgejo runner. Same checks as
+# .github/workflows/ci.yml. Forgejo uses this folder and ignores .github/workflows,
+# and GitHub ignores .forgejo, so the two sets do not run twice.
+name: CI
+
+on:
+  pull_request:
+
+# No `permissions:` block (Forgejo does not support it) and no npm cache (the runner
+# has no cache server we can rely on); `npm ci` just downloads the packages.
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    # The runner label; its image is node:22-bookworm and it has no Docker
+    runs-on: docker
+    steps:
+      # Do not keep the automatic token in .git/config: npm packages run in this job.
+      # This alone is not enough, the token is also in the job environment, so `main`
+      # must be protected too: all branches and tags, not only `main`
+      # (see "Protect branches and tags" in .forgejo/README.md).
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # Nuxt 4 requires Node ^22.22.3 || ^24.15.0 (Node 20 is not supported).
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # postinstall already runs `nuxt prepare`
+      - run: npm ci
+
+      - name: Check (lint, format and typecheck)
+        run: npm run check
+
+      - name: Test scripts
+        run: npm run test:scripts
+
+      # Pull requests build without NUXT_PUBLIC_GTAG_ID
+      - name: Generate static site
+        run: npm run generate
+
+      # skopeo turns the layer into an image, so no Docker is needed
+      - name: Install the image tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends skopeo
+
+      # Builds the site image without publishing it, so that a symlink or secret in the
+      # site shows up before the merge, not on main
+      - name: Build and check the site image
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/stage-site-image.sh .output/public "$GITHUB_SHA" image-context
+          bash scripts/build-site-image.sh image-context "$GITHUB_SHA" image-out
+          bash scripts/verify-site-image.sh image-out/image.tar "$GITHUB_SHA"

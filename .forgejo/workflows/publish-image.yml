@@ -1,0 +1,137 @@
+# Checks and site image for every push to main, on the Forgejo runner. Nothing here
+# reaches the server: it deploys from deploy tags signed by the owner (see deploy.yml),
+# pulling the image published here.
+name: Publish image
+
+on:
+  push:
+    branches: [main]
+  # Allows re-running it by hand, e.g. to publish the image again after a failed run
+  workflow_dispatch:
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # Runs the project's npm packages, so it gets no registry secret at all
+  verify:
+    runs-on: docker
+    steps:
+      # Do not keep the automatic token in .git/config: npm packages run in this job.
+      # This alone is not enough, the token is also in the job environment, so `main`
+      # must be protected too: all branches and tags, not only `main`
+      # (see "Protect branches and tags" in .forgejo/README.md).
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # Nuxt 4 requires Node ^22.22.3 || ^24.15.0 (Node 20 is not supported).
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # postinstall already runs `nuxt prepare`
+      - run: npm ci
+
+      - name: Check (lint, format and typecheck)
+        run: npm run check
+
+      - name: Test scripts
+        run: npm run test:scripts
+
+      # The Google Analytics ID is public (it ends up in the HTML), so it is a repository
+      # variable, not a secret. Only the build that goes live (push to main) gets it.
+      - name: Generate static site
+        env:
+          NUXT_PUBLIC_GTAG_ID: ${{ github.ref == 'refs/heads/main' && vars.NUXT_PUBLIC_GTAG_ID || '' }}
+        run: npm run generate
+
+      # Exactly the build that passed the checks is what gets published.
+      # Hidden files are included (e.g. a future `.well-known`), which the action skips by default.
+      # Forgejo needs its own fork of the artifact actions: the ones from actions/ do not work there
+      - name: Save the generated site
+        uses: forgejo/upload-artifact@v4
+        with:
+          name: site
+          path: .output/public
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  # A separate job on purpose: the token that can write packages is never in a container
+  # where npm packages have run. Here only apt tools and our own scripts run
+  publish-image:
+    needs: verify
+    # Only main may publish: a manual run can start from any branch or tag
+    if: github.ref == 'refs/heads/main'
+    runs-on: docker
+    steps:
+      # For the scripts, not for the site, which is the artifact
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # The build that passed the checks, not a new one
+      - uses: forgejo/download-artifact@v4
+        with:
+          name: site
+          path: site-build/
+
+      - name: Install the image tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends skopeo
+
+      # The image is built from this directory alone, so nothing else from the repository
+      # can get into it. It adds version.json with the full commit
+      - name: Prepare the build context
+        run: bash scripts/stage-site-image.sh site-build "$GITHUB_SHA" image-context
+
+      - name: Build the image
+        run: bash scripts/build-site-image.sh image-context "$GITHUB_SHA" image-out
+
+      # Nothing is published unless the image has no links, no secrets, the right commit,
+      # and (when configured) the Google Analytics ID
+      - name: Check the image contents
+        shell: bash
+        env:
+          NUXT_PUBLIC_GTAG_ID: ${{ vars.NUXT_PUBLIC_GTAG_ID }}
+        run: |
+          if [ -z "$NUXT_PUBLIC_GTAG_ID" ]; then
+            echo "::warning::NUXT_PUBLIC_GTAG_ID is not set: the image carries no Google Analytics ID"
+          fi
+          bash scripts/verify-site-image.sh image-out/image.tar "$GITHUB_SHA" "$NUXT_PUBLIC_GTAG_ID"
+
+      # The last step: the only one that sees the secrets. REGISTRY_PUBLISH_TOKEN can write
+      # packages; REGISTRY_TOKEN, which only reads, is a different secret used for delivery
+      - name: Push the image
+        shell: bash
+        env:
+          REGISTRY_USER: ${{ secrets.REGISTRY_USER }}
+          REGISTRY_PUBLISH_TOKEN: ${{ secrets.REGISTRY_PUBLISH_TOKEN }}
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          IMAGE=git.home.vpelaez.com/vpelaez/hnospelaez
+
+          umask 077
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+
+          # The password goes through stdin and the login is kept in a temporary file,
+          # so it is not in the arguments or in the log
+          printf '%s' "$REGISTRY_PUBLISH_TOKEN" |
+            skopeo login --authfile "$work/auth.json" -u "$REGISTRY_USER" --password-stdin "${IMAGE%%/*}"
+
+          # --preserve-digests makes skopeo fail instead of changing the digest, so the
+          # digest printed below is that of the image that was checked
+          skopeo copy --authfile "$work/auth.json" --preserve-digests --digestfile "$work/digest" \
+            "oci:image-out/oci:site" "docker://$IMAGE:sha-$GITHUB_SHA"
+
+          # Only the digest is printed. Forgejo hides in the logs every value equal to a
+          # secret, and REGISTRY_USER is part of the image name, so a full
+          # `image=...` line would come out with `***` and could not be copied.
+          # The owner signs `image=git.home.vpelaez.com/vpelaez/hnospelaez@<this digest>`
+          # in the deploy tag message (the deploy tools find it themselves).
+          echo "digest=$(cat "$work/digest")"
