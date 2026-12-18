@@ -35,6 +35,11 @@ jobs:
       - name: Check (lint, format and typecheck)
         run: npm run check
 
+      # Tests for the image scripts, and the guard that keeps private values out of `.forgejo/`.
+      # The private-literals check skips itself here: its file and variable only exist locally.
+      - name: Test the scripts
+        run: npm run test:scripts
+
       # The Google Analytics ID is public (it ends up in the HTML), so it is a repository
       # variable, not a secret. Only the build that goes live (push to main) gets it:
       # pull requests and `dev` build without analytics.
