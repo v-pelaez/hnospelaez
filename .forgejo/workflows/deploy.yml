@@ -1,0 +1,120 @@
+# Delivers a signed deploy tag and its image to the VPS drop-off. The server only
+# reads from there; this workflow never reaches it any other way.
+# The workflow has to be part of the tagged commit.
+name: deploy
+
+on:
+  push:
+    tags: ["deploy-hermanospelaez-*"]
+
+jobs:
+  deliver:
+    # Must match a label of the runner
+    runs-on: docker
+    container:
+      image: debian:trixie-slim
+    steps:
+      - name: Install tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git openssh-client skopeo
+
+      # Why the script looks careful: anyone who can push to Forgejo chooses the tag name
+      # and message. So nothing from them reaches a command until it matches an exact
+      # pattern, and no ${{ ... }} appears inside `run:` (Forgejo pastes its value into
+      # the script text before bash reads it).
+      - name: Deliver the tag and its image to the VPS drop-off
+        shell: bash
+        env:
+          DROPOFF_SSH_KEY: ${{ secrets.DROPOFF_SSH_KEY }}
+          GIT_TOKEN: ${{ github.token }}
+          REGISTRY_USER: ${{ secrets.REGISTRY_USER }}
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+          REGISTRY_HOST: ${{ vars.REGISTRY_HOST }}
+          VPS_HOST: ${{ vars.VPS_HOST }}
+          VPS_PORT: ${{ vars.VPS_PORT }}
+          DROPOFF_USER: ${{ vars.DROPOFF_USER }}
+          VPS_HOST_KEY: ${{ vars.VPS_HOST_KEY }}
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          TARGET=hermanospelaez
+
+          [[ -n "${REGISTRY_HOST:-}" && "$REGISTRY_HOST" =~ ^[A-Za-z0-9.-]+(:[0-9]{1,5})?$ ]] ||
+            { echo "invalid or missing REGISTRY_HOST" >&2; exit 1; }
+          [[ "$REGISTRY_HOST" != -* ]] ||
+            { echo "REGISTRY_HOST must not start with a hyphen" >&2; exit 1; }
+          if [[ "$REGISTRY_HOST" == *:* ]]; then
+            registry_port=${REGISTRY_HOST##*:}
+            (( 10#$registry_port >= 1 && 10#$registry_port <= 65535 )) ||
+              { echo "invalid REGISTRY_HOST port" >&2; exit 1; }
+          fi
+          [[ "${GITHUB_REPOSITORY:-}" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] ||
+            { echo "invalid or missing GITHUB_REPOSITORY" >&2; exit 1; }
+          [[ -n "${VPS_HOST:-}" && "$VPS_HOST" =~ ^[A-Za-z0-9.-]+$ && "$VPS_HOST" != -* ]] ||
+            { echo "invalid or missing VPS_HOST" >&2; exit 1; }
+          if [[ ! "${VPS_PORT:-}" =~ ^[1-9][0-9]{0,4}$ ]] || (( 10#$VPS_PORT < 1 || 10#$VPS_PORT > 65535 )); then
+            echo "invalid or missing VPS_PORT" >&2
+            exit 1
+          fi
+          [[ "${DROPOFF_USER:-}" =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] ||
+            { echo "invalid or missing DROPOFF_USER" >&2; exit 1; }
+          [[ -n "${VPS_HOST_KEY:-}" && -n "${VPS_HOST_KEY//[[:space:]]/}" ]] ||
+            { echo "missing VPS_HOST_KEY" >&2; exit 1; }
+          [[ -n "${REGISTRY_USER:-}" && -n "${REGISTRY_TOKEN:-}" && -n "${DROPOFF_SSH_KEY:-}" ]] ||
+            { echo "missing REGISTRY_USER, REGISTRY_TOKEN or DROPOFF_SSH_KEY" >&2; exit 1; }
+
+          IMAGE="$REGISTRY_HOST/$GITHUB_REPOSITORY"
+
+          TAG=${GITHUB_REF_NAME:-}
+          [[ $TAG =~ ^deploy-$TARGET-[0-9]{8}-[0-9]{4}$ ]] || { echo "unexpected tag name" >&2; exit 1; }
+
+          umask 077
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+
+          # Fetch the tag itself (not actions/checkout, which can replace a signed tag
+          # with an unsigned one). Full history, so the bundle is complete. The token goes
+          # in the environment, not in the arguments.
+          git init -q "$work/repo"
+          cd "$work/repo"
+          auth=$(printf 'x-access-token:%s' "$GIT_TOKEN" | base64 -w0)
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader \
+            GIT_CONFIG_VALUE_0="Authorization: Basic $auth" \
+            git fetch -q "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "+refs/tags/$TAG:refs/tags/$TAG"
+          [ "$(git cat-file -t "refs/tags/$TAG")" = tag ] || { echo "not an annotated tag" >&2; exit 1; }
+
+          # The whole message (without the signature) must be that one line,
+          # for this IMAGE. Only the digest is taken from it.
+          message=$(git cat-file tag "refs/tags/$TAG" |
+            sed -e '1,/^$/d' -e '/^-----BEGIN SSH SIGNATURE-----$/,$d')
+          prefix="image=$IMAGE@sha256:"
+          digest=${message#"$prefix"}
+          [[ $message == "$prefix"* && $digest =~ ^[0-9a-f]{64}$ ]] ||
+            { echo "the tag message is not image=$IMAGE@sha256:<digest>" >&2; exit 1; }
+
+          printf '%s' "$REGISTRY_TOKEN" |
+            skopeo login --authfile "$work/auth.json" -u "$REGISTRY_USER" --password-stdin "${IMAGE%%/*}"
+          skopeo copy --authfile "$work/auth.json" --preserve-digests --all \
+            "docker://$IMAGE@sha256:$digest" "oci-archive:$work/$TAG.tar"
+          git bundle create "$work/$TAG.bundle" "refs/tags/$TAG"
+
+          printf '%s\n' "$DROPOFF_SSH_KEY" | tr -d '\r' >"$work/key"
+          # Public key of the VPS (from vars.VPS_HOST_KEY), pinned. StrictHostKeyChecking
+          # stays on below: the runner only talks to this one server, so a different key
+          # means something is wrong and the delivery must stop. Never replace this with
+          # StrictHostKeyChecking=no.
+          printf '%s\n' "$VPS_HOST_KEY" | tr -d '\r' >"$work/known_hosts"
+          ssh-keygen -lf "$work/known_hosts" >/dev/null
+          # sftp -b stops at the first error, so the bundle (the "complete"
+          # signal) is only sent after the image.
+          cat >"$work/batch" <<EOF
+          put $work/$TAG.tar /$TARGET/$TAG.tar.part
+          rename /$TARGET/$TAG.tar.part /$TARGET/$TAG.tar
+          put $work/$TAG.bundle /$TARGET/$TAG.bundle.part
+          rename /$TARGET/$TAG.bundle.part /$TARGET/$TAG.bundle
+          EOF
+          sftp -F /dev/null -b "$work/batch" -P "$VPS_PORT" -i "$work/key" \
+            -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$work/known_hosts" -o GlobalKnownHostsFile=/dev/null \
+            "${DROPOFF_USER}@${VPS_HOST}"
