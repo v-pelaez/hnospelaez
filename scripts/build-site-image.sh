@@ -21,7 +21,6 @@
 set -euo pipefail
 
 # The only lines a site needs to change when it copies this script.
-# Keep the labels in step with .github/image/Dockerfile.
 TITLE="Hermanos Peláez site"
 DESCRIPTION="Static build of the Hermanos Peláez site, packaged to be unpacked, not run"
 LICENSE="MIT"
@@ -73,7 +72,7 @@ tar -C "$context_dir" --sort=name --owner=0 --group=0 --numeric-owner --mtime=@0
 diff_id=$(sha256sum "$work/layer.tar" | cut -d' ' -f1)
 
 # The image description. The platform is written here, so it is checked below rather than
-# left empty. The labels match .github/image/Dockerfile
+# left empty.
 node -e '
   const fs = require("fs")
   const [dir, diffId, title, description, source, revision, licenses] = process.argv.slice(1)
