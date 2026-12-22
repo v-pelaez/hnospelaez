@@ -21,7 +21,7 @@ This project migrated the company's web presence from **WordPress** to a **Stati
 - **Language:** TypeScript (strict mode + `nuxi typecheck` / `vue-tsc`)
 - **UI & Styling:** Tailwind CSS · PrimeVue 5 (`unstyled: true`)
 - **SEO & Analytics:** `@nuxtjs/sitemap`, `robots.txt`, `nuxt-gtag` (Consent Mode v2)
-- **Deployment:** Static output (`nuxt generate`), published by GitHub Actions (rsync to the VPS and an image on GHCR)
+- **Deployment:** Static output (`nuxt generate`), built into an image by CI on Forgejo and deployed to the VPS from a tag the owner signs
 
 ## Audit
 
@@ -62,47 +62,17 @@ NUXT_PUBLIC_GTAG_ID=G-XXXXXXXXXX
 
 ## Deployment
 
-**CI:** [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) runs `npm run check` and `npm run generate` (Node 22) on every pull request and on pushes to `main` and `dev`. On a push to `main`, once those checks pass, two more jobs run:
+The code is developed on a self-hosted Forgejo; this GitHub repository is a read-only copy that Forgejo mirrors to.
 
-- `deploy` uploads the generated site to the VPS over rsync. It is off unless the repository variable `HNOSPELAEZ_DEPLOY` is `true`, and it uses the secrets of the `production` environment. It is the current way of publishing the site.
-- `publish-image` packages the same site as an image on GHCR (see below). It does not touch the server.
+**CI on GitHub:** [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) runs `npm run check`, `npm run test:scripts` and `npm run generate` (Node 22) on every pull request and on pushes to `main` and `dev`. It publishes and deploys nothing, and it holds no deploy secrets.
 
-Cloudflare Workers hosted the site before and `wrangler.jsonc` no longer exists; pushes to `dev` and pull requests are not deployed anywhere.
+**Publishing and deploy (Forgejo):** a push to `main` runs [`.forgejo/workflows/publish-image.yml`](./.forgejo/workflows/publish-image.yml): it runs the same checks, generates the site with the Analytics ID and packages it as an image (`FROM scratch`, the files in `/site/`, never run) in Forgejo's own registry. The image prints its digest. To go live, the owner signs a tag `deploy-hermanospelaez-<date>` that names that digest; a workflow delivers the tag and the image to the server's drop-off folder, and the server applies it only after checking the owner's signature. Cloudflare Workers hosted the site before and `wrangler.jsonc` no longer exists; pushes to `dev` and pull requests are not deployed anywhere. Details of the workflows, their variables and secrets, and the branch and tag protection are in [`.forgejo/README.md`](./.forgejo/README.md).
+
+`https://hermanospelaez.com/version.json` answers with the commit the live site was built from.
 
 - 404 page: `npm run generate` also emits `.output/public/404.html`, rendered from [`app/error.vue`](./app/error.vue) (`noindex`, not in the sitemap, root-absolute asset URLs so it works at any path depth). The web server must return it for unknown URLs (nginx: `error_page 404 /404.html;`). `experimental.prerenderErrorPages` in `nuxt.config.ts` is what makes Nuxt server-render it instead of emitting an empty client-only shell.
 
-### Image published to GHCR
-
-On every push to `main`, the `publish-image` job packages the exact site that passed the checks as an image, so a server can pull it and verify where it came from instead of trusting files pushed to it.
-
-What the job does:
-
-1. Takes the generated site from the `quality` job (built with the Analytics ID) and writes `version.json` at its root, containing `{"commit": "<full sha>"}`. The file exists only inside the image: the current rsync deploy does not upload it, so `https://hermanospelaez.com/version.json` will answer only once the site is deployed from the image.
-2. Builds an image `FROM scratch` with the files in `/site/` (see [`.github/image/Dockerfile`](./.github/image/Dockerfile)). It has no `CMD`: it is never run, only unpacked. The build receives no secrets, and [`Dockerfile.dockerignore`](./.github/image/Dockerfile.dockerignore) keeps `.env*` and `.git` out of it.
-3. Pushes it by digest, checks its contents with [`.github/scripts/verify-image-contents.sh`](./.github/scripts/verify-image-contents.sh) (no symlinks or hard links, no `.env*` or `.git` entries, `version.json` names the commit, the home page carries the Analytics ID), and only then gives it the tag.
-4. Creates a build provenance attestation for the image digest and stores it in the registry.
-
-The result is `ghcr.io/v-pelaez/hermanospelaez-site:sha-<full commit sha>`. Tags are per commit, so a new push never moves the tag of an older commit. Always refer to an image by its digest (`@sha256:...`), which is what the attestation signs.
-
-**Verify an image** (needs the GitHub CLI; the digest is in the `publish-image` job log, or in `docker buildx imagetools inspect ghcr.io/v-pelaez/hermanospelaez-site:sha-<commit>`):
-
-```bash
-gh attestation verify oci://ghcr.io/v-pelaez/hermanospelaez-site@<digest> --repo v-pelaez/hnospelaez
-```
-
-The output names the commit and the workflow that built the image.
-
-**Unpack an image to inspect it** (it has no command to run, so `docker run` does not work; export the files instead):
-
-```bash
-docker pull ghcr.io/v-pelaez/hermanospelaez-site:sha-<commit>
-docker save ghcr.io/v-pelaez/hermanospelaez-site:sha-<commit> -o site-image.tar
-mkdir site-image && tar -xf site-image.tar -C site-image   # then open the layer file(s) listed in manifest.json
-```
-
-**Google Analytics ID:** it is the repository variable `NUXT_PUBLIC_GTAG_ID` (Settings → Secrets and variables → Actions → Variables). It is public, so it is a variable, not a secret. Only the build of `main` receives it. If it is not set, the job warns and publishes an image without analytics.
-
-**Needs owner (once):** GitHub creates the package as private. After the first push to `main` that publishes it, make it public: GitHub → your profile → Packages → `hermanospelaez-site` → Package settings → Change visibility → Public. Without it the server cannot pull the image anonymously.
+**Google Analytics ID:** it is the repository variable `NUXT_PUBLIC_GTAG_ID` on Forgejo (repository settings, Actions, Variables). It is public, so it is a variable, not a secret. Only the build of `main` receives it. If it is not set, the job warns and publishes an image without analytics.
 
 ### Security headers and canonical domain
 
