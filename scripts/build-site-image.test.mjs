@@ -148,6 +148,10 @@ describe(".forgejo files keep private values out of the repository", () => {
     const relPaths = files.map((file) => relative(forgejoDir, file).replaceAll("\\", "/"));
     assert.deepEqual(relPaths, [
       "README.md",
+      "default_merge_message/MERGE_TEMPLATE.md",
+      "default_merge_message/REBASE-MERGE_TEMPLATE.md",
+      "default_merge_message/REBASE_TEMPLATE.md",
+      "default_merge_message/SQUASH_TEMPLATE.md",
       "workflows/ci.yml",
       "workflows/deploy.yml",
       "workflows/publish-image.yml",
