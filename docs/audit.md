@@ -101,7 +101,7 @@ Home page of the branch preview with headless Edge (playwright-core, `channel: '
 
 ## Before/after comparison
 
-Before: production (`hermanospelaez.com`), 2026-11-23. After: branch preview, median of 3 runs, same tools and conditions (Lighthouse 12.8.2, headless Edge, mobile and `--preset=desktop`). Reports in [`before/`](./lighthouse/before/README.md) and [`after/`](./lighthouse/after/README.md).
+Before: production (`hermanospelaez.com`), 2026-11-23. After: branch preview, median of 3 runs, same tools and conditions (Lighthouse 12.8.2, headless Edge, mobile and `--preset=desktop`). Summaries, and how to regenerate the reports (they are not versioned), are in [`before/`](./lighthouse/before/README.md) and [`after/`](./lighthouse/after/README.md).
 
 | Category / metric | Mobile before | Mobile after | Desktop before | Desktop after |
 | :--- | :--- | :--- | :--- | :--- |

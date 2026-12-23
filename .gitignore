@@ -27,3 +27,6 @@ agora.json
 
 # Local list of private values the leak test rejects; never committed
 /.private-literals
+
+# Lighthouse reports: heavy, regenerate them locally
+docs/lighthouse/**/*.report.*

@@ -2,7 +2,7 @@
 
 Measurement of the **branch preview** (not production) on 2026-11-23, with the same tools and conditions as the "before": Lighthouse 12.8.2 (`npx lighthouse@12`), headless Microsoft Edge 158, default simulated network and CPU, a single URL.
 
-**Measured URL:** https://<preview-url> (Cloudflare Workers preview of the `epic/hnos-pelaez-revision-tecnica` branch, with `_headers` applied; verified with `curl -I`: 200 and `content-security-policy` present).
+**Measured URL:** `<preview-url>` (Cloudflare Workers preview of the `epic/hnos-pelaez-revision-tecnica` branch, with `_headers` applied; verified with `curl -I`: 200 and `content-security-policy` present).
 
 ## Caveat: this is a preview, not production
 
@@ -27,13 +27,13 @@ Measurement of the **branch preview** (not production) on 2026-11-23, with the s
 
 Individual runs (Performance / LCP): mobile 71 / 12.8 s, 69 / 18.6 s, 70 / 12.8 s; desktop 78 / 4.4 s, 73 / 9.4 s, 77 / 4.6 s. The simulated LCP varies notably between runs.
 
-Files: `mobile.report.json|html` and `desktop.report.json|html` are run 3 of each (the median in Performance and LCP); `runs/` contains the JSON of the 3 runs for each device. Comparison and interpretation in [`docs/audit.md`](../../audit.md#beforeafter-comparison).
+Files: the full reports (`*.report.json|html`) are not versioned (they are in `.gitignore`); generate them locally with the commands under [Reproduce](#reproduce) and open the `.html` in a browser. Each command makes a single run: the table shows the median of 3 per device. Comparison and interpretation in [`docs/audit.md`](../../audit.md#beforeafter-comparison).
 
 ## Reproduce
 
 ```bash
 export CHROME_PATH="C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
-U=https://<preview-url>
+U="<preview-url>"   # replace with the URL of the preview to measure
 npx lighthouse@12 $U --chrome-flags="--headless=new" --output=json --output=html --output-path=docs/lighthouse/after/mobile
 npx lighthouse@12 $U --preset=desktop --chrome-flags="--headless=new" --output=json --output=html --output-path=docs/lighthouse/after/desktop
 ```
