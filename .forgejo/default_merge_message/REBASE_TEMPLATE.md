@@ -1,3 +1,0 @@
-${CommitTitle}
-
-${CommitBody}
