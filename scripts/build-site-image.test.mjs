@@ -148,10 +148,25 @@ describe(".forgejo files keep private values out of the repository", () => {
     const relPaths = files.map((file) => relative(forgejoDir, file).replaceAll("\\", "/"));
     assert.deepEqual(relPaths, [
       "README.md",
+      "default_merge_message/MERGE_TEMPLATE.md",
+      "default_merge_message/REBASE-MERGE_TEMPLATE.md",
+      "default_merge_message/SQUASH_TEMPLATE.md",
       "workflows/ci.yml",
       "workflows/deploy.yml",
       "workflows/publish-image.yml",
     ]);
+  });
+
+  it("merge message templates keep a body and never carry the server's address", () => {
+    const templates = files.filter((file) => file.endsWith("_TEMPLATE.md"));
+    assert.equal(templates.length, 3);
+    for (const file of templates) {
+      const text = readFileSync(file, "utf8");
+      const body = text.split(/\r?\n/).slice(1).join("\n");
+      // With an empty body Forgejo uses its default one, Reviewed-on line included
+      assert.notEqual(body.trim(), "", `${rel(file)} has no body`);
+      assert.doesNotMatch(text, /ReviewedOn|ReviewedBy/, `${rel(file)} can leak the address`);
+    }
   });
 
   it("contains no private-looking host, port, user, key or placeholder", () => {

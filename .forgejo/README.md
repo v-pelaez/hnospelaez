@@ -15,6 +15,21 @@ twice, and the GitHub ones are untouched.
 There are two jobs in `publish-image.yml` on purpose: the token that can write packages is
 never in a container where npm packages have run.
 
+## Default merge messages
+
+`default_merge_message/` replaces the message Forgejo proposes when it merges a pull request.
+Forgejo's own default adds a `Reviewed-on:` line with the pull request URL, which would put
+the server's address in the history, and this repository is public. The templates keep the
+usual subject and leave that line out. There is one file per merge style that needs it:
+`MERGE_TEMPLATE.md`, `SQUASH_TEMPLATE.md` and `REBASE-MERGE_TEMPLATE.md`. The plain rebase
+style needs none: it adds no such line, and a template would make Forgejo rewrite the commit.
+
+- Forgejo reads them from the default branch only, so a change applies once it is there.
+- Keep some text after the subject (`${ClosingIssues}`, often empty once expanded): with no
+  body at all, Forgejo falls back to its own, `Reviewed-on:` included.
+- Do not add `${ReviewedOn}`, or `${ReviewedBy}`, which carries the reviewers' email addresses.
+- They change the message only, not the author and committer emails of the commit.
+
 ## Why skopeo and tar, not Docker, crane or umoci
 
 The runner has no Docker and no privileges, so `docker build` is not possible.

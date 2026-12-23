@@ -16,7 +16,7 @@ Measurement of the production site **https://hermanospelaez.com/** on 2026-11-23
 
 LCP element in both cases: the hero's `<img src="/images/logo.svg">` (no `fetchpriority`).
 
-Files: `mobile.report.json|html` and `desktop.report.json|html` (full report; open the `.html` in the browser). No separate screenshots were saved: the HTML reports include the final screenshot and the timeline.
+Files: the full reports (`*.report.json|html`) are not versioned (they are in `.gitignore`); generate them locally with the commands below and open the `.html`, which includes the final screenshot and the timeline, in a browser. Measuring the current production site again will not necessarily match the figures in this table.
 
 Reproduce:
 
