@@ -54,11 +54,12 @@
         <p>
           Medimos las visitas a esta web con Umami, una herramienta de estadística que no utiliza
           cookies. Se carga siempre, también si usted rechaza las cookies, y se basa en nuestro
-          interés legítimo en conocer el uso de la web. Registra las páginas visitadas, la web de
-          procedencia, el idioma, el tamaño de pantalla, el tipo de dispositivo, el navegador, el
-          sistema operativo y la ubicación aproximada, que se obtiene de la dirección IP. La
-          dirección IP no se guarda. Los datos se almacenan en el mismo servidor que aloja esta web
-          y se usan únicamente con fines estadísticos.
+          interés legítimo en conocer el uso de la web. Registra las páginas visitadas (con su
+          dirección completa), la web de procedencia, el idioma, el tamaño de pantalla, el tipo de
+          dispositivo, el navegador, el sistema operativo y la ubicación aproximada, que se obtiene
+          de la dirección IP. Umami no guarda la dirección IP. Los datos se almacenan en el mismo
+          servidor que aloja esta web y en sus copias de seguridad, y se usan únicamente con fines
+          estadísticos.
         </p>
         <p class="mt-4">
           Solo con su consentimiento, utilizamos además Google Analytics 4 (Google LLC, que puede
