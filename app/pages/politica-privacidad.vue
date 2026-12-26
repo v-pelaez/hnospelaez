@@ -37,6 +37,10 @@
           Los datos proporcionados se conservarán mientras se mantenga la relación comercial o
           durante los años necesarios para cumplir con las obligaciones legales.
         </p>
+        <p class="mt-4">
+          Las estadísticas de visitas de Umami (apartado 5) se borran a los 12 meses. Después pueden
+          permanecer unos días más en las copias de seguridad.
+        </p>
       </section>
 
       <section>
@@ -47,6 +51,10 @@
           o solicitar su supresión cuando los datos ya no sean necesarios, dirigiéndose por escrito
           a la dirección postal o electrónica arriba indicada.
         </p>
+        <p class="mt-4">
+          Del mismo modo, puede oponerse al tratamiento de sus datos cuando se base en nuestro
+          interés legítimo, como ocurre con las estadísticas de visitas de Umami.
+        </p>
       </section>
 
       <section>
@@ -54,13 +62,13 @@
         <p>
           Medimos las visitas a esta web con Umami, una herramienta de estadística que no utiliza
           cookies. Se carga siempre, también si usted rechaza las cookies, y se basa en nuestro
-          interés legítimo en conocer el uso de la web. Registra las páginas visitadas (con su
-          dirección completa), la web de procedencia, el idioma, el tamaño de pantalla, el tipo de
-          dispositivo, el navegador, el sistema operativo y la ubicación aproximada, que se obtiene
-          de la dirección IP. Umami no guarda la dirección IP: la combina con los datos del
-          navegador para calcular un código que distingue a cada visitante y que cambia cada mes.
-          Los datos se almacenan en el mismo servidor que aloja esta web y en sus copias de
-          seguridad, y se usan únicamente con fines estadísticos.
+          interés legítimo en conocer el uso de la web. Registra las páginas visitadas, la web de
+          procedencia, el idioma, el tamaño de pantalla, el tipo de dispositivo, el navegador, el
+          sistema operativo y la ubicación aproximada, que se obtiene de la dirección IP. Umami no
+          guarda la dirección IP: la combina con los datos del navegador y un valor que cambia cada
+          mes para calcular un código por visitante, que sí guarda. Los datos se almacenan en el
+          mismo servidor que aloja esta web y en sus copias de seguridad, y se usan únicamente con
+          fines estadísticos.
         </p>
         <p class="mt-4">
           Solo con su consentimiento, utilizamos además Google Analytics 4 (Google LLC, que puede
