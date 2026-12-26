@@ -12,7 +12,9 @@ export default defineNuxtConfig({
   // Cookieless statistics (Umami): on every page, whatever the cookie choice. No ID, no script tag.
   // data-domains makes a copy opened anywhere else (localhost, a preview) record nothing.
   // async, not defer: deferred scripts share a queue with the app module, so a slow or hung stats
-  // server would block hydration. data-exclude-hash: section links (/#about) must not count as visits
+  // server would block hydration. data-exclude-hash: section links (/#about) must not count as visits.
+  // data-exclude-search: the router rewrites the address while hydrating, which counted a visit with a
+  // query string more than once. So campaign parameters (?utm_source, ?gclid) are not recorded
   app: {
     head: {
       script: umamiWebsiteId
@@ -23,6 +25,7 @@ export default defineNuxtConfig({
               "data-website-id": umamiWebsiteId,
               "data-domains": "hermanospelaez.com",
               "data-exclude-hash": "true",
+              "data-exclude-search": "true",
             },
           ]
         : [],
