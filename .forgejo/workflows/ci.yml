@@ -40,7 +40,7 @@ jobs:
       - name: Test scripts
         run: npm run test:scripts
 
-      # Pull requests build without NUXT_PUBLIC_GTAG_ID
+      # Pull requests build without NUXT_PUBLIC_GTAG_ID and NUXT_PUBLIC_UMAMI_WEBSITE_ID
       - name: Generate static site
         run: npm run generate
 

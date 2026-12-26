@@ -1,3 +1,6 @@
+// Public Umami website ID; only the production build gets one
+const umamiWebsiteId = process.env.NUXT_PUBLIC_UMAMI_WEBSITE_ID || "";
+
 // Base Nuxt configuration to generate the static site (SSG)
 export default defineNuxtConfig({
 
@@ -5,6 +8,23 @@ export default defineNuxtConfig({
   compatibilityDate: "2026-07-29",
 
   modules: ["@nuxt/eslint", "@nuxtjs/tailwindcss", "@primevue/nuxt-module", "nuxt-gtag", "@nuxtjs/sitemap"],
+
+  // Cookieless statistics (Umami): on every page, whatever the cookie choice. No ID, no script tag.
+  // data-domains makes a copy opened anywhere else (localhost, a preview) record nothing
+  app: {
+    head: {
+      script: umamiWebsiteId
+        ? [
+            {
+              src: "https://stats.vpelaez.com/script.js",
+              defer: true,
+              "data-website-id": umamiWebsiteId,
+              "data-domains": "hermanospelaez.com",
+            },
+          ]
+        : [],
+    },
+  },
 
   // Canonical domain (apex); used by @nuxtjs/sitemap
   site: {
