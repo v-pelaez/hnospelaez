@@ -37,6 +37,10 @@
           Los datos proporcionados se conservarán mientras se mantenga la relación comercial o
           durante los años necesarios para cumplir con las obligaciones legales.
         </p>
+        <p class="mt-4">
+          Las estadísticas de visitas de Umami (apartado 5) se borran a los 12 meses. Después pueden
+          permanecer unos días más en las copias de seguridad.
+        </p>
       </section>
 
       <section>
@@ -47,14 +51,29 @@
           o solicitar su supresión cuando los datos ya no sean necesarios, dirigiéndose por escrito
           a la dirección postal o electrónica arriba indicada.
         </p>
+        <p class="mt-4">
+          Del mismo modo, puede oponerse al tratamiento de sus datos cuando se base en nuestro
+          interés legítimo, como ocurre con las estadísticas de visitas de Umami.
+        </p>
       </section>
 
       <section>
         <h2 class="text-2xl font-bold text-white mb-4">5. Cookies y analítica web</h2>
         <p>
-          Con su consentimiento, utilizamos Google Analytics 4 (Google LLC, que puede tratar datos
-          fuera del Espacio Económico Europeo) con fines exclusivamente estadísticos. Sin su
-          consentimiento no se carga ninguna herramienta de analítica. No utilizamos publicidad
+          Medimos las visitas a esta web con Umami, una herramienta de estadística que no utiliza
+          cookies. Se carga siempre, también si usted rechaza las cookies, y se basa en nuestro
+          interés legítimo en conocer el uso de la web. Registra las páginas visitadas, la web de
+          procedencia, el idioma, el tamaño de pantalla, el tipo de dispositivo, el navegador, el
+          sistema operativo y la ubicación aproximada, que se obtiene de la dirección IP. Umami no
+          guarda la dirección IP: la combina con los datos del navegador y un valor que cambia cada
+          mes para calcular un código por visitante, que sí guarda. Los datos se almacenan en el
+          mismo servidor que aloja esta web y en sus copias de seguridad, y se usan únicamente con
+          fines estadísticos.
+        </p>
+        <p class="mt-4">
+          Solo con su consentimiento, utilizamos además Google Analytics 4 (Google LLC, que puede
+          tratar datos fuera del Espacio Económico Europeo) con fines exclusivamente estadísticos.
+          Sin su consentimiento, Google Analytics no se carga. No utilizamos publicidad
           personalizada. Puede aceptar, rechazar o cambiar su elección en cualquier momento desde el
           enlace "Configurar cookies" del pie de página. Más información en nuestra
           <NuxtLink to="/cookies" class="underline hover:text-white">Política de Cookies</NuxtLink>.

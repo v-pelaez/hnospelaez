@@ -40,11 +40,12 @@ jobs:
       - name: Test scripts
         run: npm run test:scripts
 
-      # The Google Analytics ID is public (it ends up in the HTML), so it is a repository
-      # variable, not a secret. Only the build that goes live (push to main) gets it.
+      # The Google Analytics and Umami IDs are public (they end up in the HTML), so they are
+      # repository variables, not secrets. Only the build that goes live (push to main) gets them.
       - name: Generate static site
         env:
           NUXT_PUBLIC_GTAG_ID: ${{ github.ref == 'refs/heads/main' && vars.NUXT_PUBLIC_GTAG_ID || '' }}
+          NUXT_PUBLIC_UMAMI_WEBSITE_ID: ${{ github.ref == 'refs/heads/main' && vars.NUXT_PUBLIC_UMAMI_WEBSITE_ID || '' }}
         run: npm run generate
 
       # Exactly the build that passed the checks is what gets published.
@@ -92,16 +93,20 @@ jobs:
         run: bash scripts/build-site-image.sh image-context "$GITHUB_SHA" image-out
 
       # Nothing is published unless the image has no links, no secrets, the right commit,
-      # and (when configured) the Google Analytics ID
+      # and (when configured) the Google Analytics ID and the Umami website ID
       - name: Check the image contents
         shell: bash
         env:
           NUXT_PUBLIC_GTAG_ID: ${{ vars.NUXT_PUBLIC_GTAG_ID }}
+          NUXT_PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.NUXT_PUBLIC_UMAMI_WEBSITE_ID }}
         run: |
           if [ -z "$NUXT_PUBLIC_GTAG_ID" ]; then
             echo "::warning::NUXT_PUBLIC_GTAG_ID is not set: the image carries no Google Analytics ID"
           fi
-          bash scripts/verify-site-image.sh image-out/image.tar "$GITHUB_SHA" "$NUXT_PUBLIC_GTAG_ID"
+          if [ -z "$NUXT_PUBLIC_UMAMI_WEBSITE_ID" ]; then
+            echo "::warning::NUXT_PUBLIC_UMAMI_WEBSITE_ID is not set: the image carries no Umami script"
+          fi
+          bash scripts/verify-site-image.sh image-out/image.tar "$GITHUB_SHA" "$NUXT_PUBLIC_GTAG_ID" "$NUXT_PUBLIC_UMAMI_WEBSITE_ID"
 
       # The last step: the only one that sees the secrets. REGISTRY_PUBLISH_TOKEN can write
       # packages; REGISTRY_TOKEN, which only reads, is a different secret used for delivery

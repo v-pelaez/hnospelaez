@@ -12,7 +12,7 @@ This project migrated the company's web presence from **WordPress** to a **Stati
 - **Zero-backend static showcase:** As an informational showcase for a local SME that requires no authentication or dynamic transactions, backend infrastructure was intentionally omitted. Customer inquiries are handled directly via **WhatsApp** and **`mailto:`** links.
 - **Data-driven content:** Client entries live in a local typed data file (`app/data/clients.ts`), decoupled from the components, so occasional updates stay simple and version-controlled without a CMS.
 - **Full static prerendering (SSG):** All routes are prerendered at build time with Nuxt and served as static files by Nginx on a VPS.
-- **Privacy-first analytics (GDPR):** Configured with `nuxt-gtag` and **Google Consent Mode v2**, defaulting storage and analytics signals to `denied` until explicit user consent is granted.
+- **Privacy-first analytics (GDPR):** Visits are counted with **Umami**, self-hosted and cookieless, on every page. Google Analytics (`nuxt-gtag` and **Google Consent Mode v2**) stays `denied` and is not loaded until the user explicitly consents.
 - **Unstyled UI architecture:** Uses **PrimeVue 5** in `unstyled` mode alongside **Tailwind CSS** for full styling control.
 
 ## Tech Stack
@@ -20,7 +20,7 @@ This project migrated the company's web presence from **WordPress** to a **Stati
 - **Framework:** Nuxt 4 · Vue 3 · Vue Router 5
 - **Language:** TypeScript (strict mode + `nuxi typecheck` / `vue-tsc`)
 - **UI & Styling:** Tailwind CSS · PrimeVue 5 (`unstyled: true`)
-- **SEO & Analytics:** `@nuxtjs/sitemap`, `robots.txt`, `nuxt-gtag` (Consent Mode v2)
+- **SEO & Analytics:** `@nuxtjs/sitemap`, `robots.txt`, `nuxt-gtag` (Consent Mode v2), Umami (cookieless)
 - **Deployment:** Static output (`nuxt generate`), built into an image by CI on Forgejo, deployed to the VPS from a tag the owner signs and served by Nginx
 
 ## Audit
@@ -43,10 +43,11 @@ npm install
 
 ### Environment Variables
 
-Optional `.env` file in the project root to enable Google Analytics locally. In production the same variable comes from Forgejo (see [Deployment](#deployment)):
+Optional `.env` file in the project root to enable Google Analytics or the Umami script locally. In production the same variables come from Forgejo (see [Deployment](#deployment)). Umami records visits to `hermanospelaez.com` only, so nothing is counted from localhost:
 
 ```env
 NUXT_PUBLIC_GTAG_ID=G-XXXXXXXXXX
+NUXT_PUBLIC_UMAMI_WEBSITE_ID=<website ID from Umami>
 ```
 
 ### Scripts
@@ -70,13 +71,15 @@ The code is developed on a self-hosted Forgejo; this GitHub repository is a read
 
 **CI on GitHub:** [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) runs `npm run check`, `npm run test:scripts` and `npm run generate` (Node 22) on every pull request and on pushes to `main` and `dev`. It publishes and deploys nothing, and it holds no deploy secrets.
 
-**Publishing and deploy (Forgejo):** a push to `main` runs [`.forgejo/workflows/publish-image.yml`](./.forgejo/workflows/publish-image.yml): it runs the same checks, generates the site with the Analytics ID and packages it as an image (`FROM scratch`, the files in `/site/`, never run) in Forgejo's own registry. The image prints its digest. To go live, the owner signs a tag `deploy-hermanospelaez-<date>` that names that digest; a workflow delivers the tag and the image to the server's drop-off folder, and the server applies it only after checking the owner's signature. Cloudflare Workers hosted the site before and `wrangler.jsonc` no longer exists; pushes to `dev` and pull requests are not deployed anywhere. Details of the workflows, their variables and secrets, and the branch and tag protection are in [`.forgejo/README.md`](./.forgejo/README.md).
+**Publishing and deploy (Forgejo):** a push to `main` runs [`.forgejo/workflows/publish-image.yml`](./.forgejo/workflows/publish-image.yml): it runs the same checks, generates the site with the Analytics and Umami IDs and packages it as an image (`FROM scratch`, the files in `/site/`, never run) in Forgejo's own registry. The image prints its digest. To go live, the owner signs a tag `deploy-hermanospelaez-<date>` that names that digest; a workflow delivers the tag and the image to the server's drop-off folder, and the server applies it only after checking the owner's signature. Cloudflare Workers hosted the site before and `wrangler.jsonc` no longer exists; pushes to `dev` and pull requests are not deployed anywhere. Details of the workflows, their variables and secrets, and the branch and tag protection are in [`.forgejo/README.md`](./.forgejo/README.md).
 
 `https://hermanospelaez.com/version.json` answers with the commit the live site was built from.
 
 - 404 page: `npm run generate` also emits `.output/public/404.html`, rendered from [`app/error.vue`](./app/error.vue) (`noindex`, not in the sitemap, root-absolute asset URLs so it works at any path depth). Nginx returns it for unknown URLs (`error_page 404 /404.html;`). `experimental.prerenderErrorPages` in `nuxt.config.ts` is what makes Nuxt server-render it instead of emitting an empty client-only shell.
 
-**Google Analytics ID:** it is the repository variable `NUXT_PUBLIC_GTAG_ID` on Forgejo (repository settings, Actions, Variables). It is public, so it is a variable, not a secret. Only the build of `main` receives it. If it is not set, the job warns and publishes an image without analytics.
+**Google Analytics ID:** it is the repository variable `NUXT_PUBLIC_GTAG_ID` on Forgejo (repository settings, Actions, Variables). It is public, so it is a variable, not a secret. Only the build of `main` receives it. If it is not set, the job warns and publishes an image without Google Analytics.
+
+**Umami website ID:** it is the repository variable `NUXT_PUBLIC_UMAMI_WEBSITE_ID` on Forgejo (**Settings > Actions > Variables**). It is public, so it is a variable, not a secret. Only the build of `main` receives it. If it is not set, the job warns and the site has no Umami script. The CSP that Nginx sends (kept outside this repository) must allow `https://stats.vpelaez.com` in `script-src` and `connect-src`.
 
 ### Security headers and canonical domain
 
