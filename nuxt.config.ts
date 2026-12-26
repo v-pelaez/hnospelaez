@@ -1,3 +1,6 @@
+// Public Umami website ID; only the production build gets one
+const umamiWebsiteId = process.env.NUXT_PUBLIC_UMAMI_WEBSITE_ID || "";
+
 // Base Nuxt configuration to generate the static site (SSG)
 export default defineNuxtConfig({
 
@@ -5,6 +8,29 @@ export default defineNuxtConfig({
   compatibilityDate: "2026-07-29",
 
   modules: ["@nuxt/eslint", "@nuxtjs/tailwindcss", "@primevue/nuxt-module", "nuxt-gtag", "@nuxtjs/sitemap"],
+
+  // Cookieless statistics (Umami): on every page, whatever the cookie choice. No ID, no script tag.
+  // data-domains makes a copy opened anywhere else (localhost, a preview) record nothing.
+  // async, not defer: deferred scripts share a queue with the app module, so a slow or hung stats
+  // server would block hydration. data-exclude-hash: section links (/#about) must not count as visits.
+  // data-exclude-search: the router rewrites the address while hydrating, which counted a visit with a
+  // query string more than once. So campaign parameters (?utm_source, ?gclid) are not recorded
+  app: {
+    head: {
+      script: umamiWebsiteId
+        ? [
+            {
+              src: "https://stats.vpelaez.com/script.js",
+              async: true,
+              "data-website-id": umamiWebsiteId,
+              "data-domains": "hermanospelaez.com",
+              "data-exclude-hash": "true",
+              "data-exclude-search": "true",
+            },
+          ]
+        : [],
+    },
+  },
 
   // Canonical domain (apex); used by @nuxtjs/sitemap
   site: {

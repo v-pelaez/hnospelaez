@@ -235,6 +235,34 @@ describe("verify-site-image.sh", { skip: !canRun }, () => {
     assert.equal(result.stderr, "");
     assert.equal(result.status, 0);
   });
+
+  const umamiId = "00000000-0000-4000-8000-000000000000";
+
+  it("accepts an image when umami-website-id is present in index.html", () => {
+    const entries = [
+      ...goodEntries.filter((entry) => entry.name !== "site/index.html"),
+      {
+        name: "site/index.html",
+        data: `<html><script data-website-id="${umamiId}"></script></html>`,
+      },
+    ];
+    const result = verify(entries, commit, ["", umamiId]);
+    assert.equal(result.stderr, "");
+    assert.equal(result.status, 0);
+    assert.match(result.stdout, /Umami website ID present/);
+  });
+
+  it("rejects an image when umami-website-id is missing from index.html", () => {
+    const result = verify(goodEntries, commit, ["", umamiId]);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /does not carry the Umami website ID/);
+  });
+
+  it("accepts an image without umami-website-id when the 4th argument is empty", () => {
+    const result = verify(goodEntries, commit, ["", ""]);
+    assert.equal(result.stderr, "");
+    assert.equal(result.status, 0);
+  });
 });
 
 describe("stage-site-image.sh", { skip: !canRun }, () => {

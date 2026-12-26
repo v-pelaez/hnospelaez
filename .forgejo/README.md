@@ -9,7 +9,7 @@ twice, and the GitHub ones are untouched.
 | File | Runs on | What it does |
 | --- | --- | --- |
 | `workflows/ci.yml` | pull requests | Runs `npm run check`, `npm run test:scripts`, and `npm run generate`, then builds the site image and checks its contents. Publishes nothing. |
-| `workflows/publish-image.yml` | push to `main`, manual run | Job `verify`: runs `npm run check`, `npm run test:scripts`, and `npm run generate` (with `NUXT_PUBLIC_GTAG_ID` on `main`) and saves the generated site. Job `publish-image`: builds the image from that site, checks it (including the analytics ID when configured), and only as the last step pushes `<REGISTRY_HOST>/<owner>/hnospelaez:sha-<commit>`. It prints `digest=sha256:...`; the owner signs `image=<REGISTRY_HOST>/<owner>/hnospelaez@<that digest>` in the tag message (the deploy tools find it themselves). The full `image=` line is not printed because Forgejo hides in the logs every value equal to a secret, and `REGISTRY_USER` (`<owner>`) is part of the image name, so it would come out as `image=<REGISTRY_HOST>/***/hnospelaez@...` and could not be copied. |
+| `workflows/publish-image.yml` | push to `main`, manual run | Job `verify`: runs `npm run check`, `npm run test:scripts`, and `npm run generate` (with `NUXT_PUBLIC_GTAG_ID` and `NUXT_PUBLIC_UMAMI_WEBSITE_ID` on `main`) and saves the generated site. Job `publish-image`: builds the image from that site, checks it (including the Analytics and Umami IDs when configured), and only as the last step pushes `<REGISTRY_HOST>/<owner>/hnospelaez:sha-<commit>`. It prints `digest=sha256:...`; the owner signs `image=<REGISTRY_HOST>/<owner>/hnospelaez@<that digest>` in the tag message (the deploy tools find it themselves). The full `image=` line is not printed because Forgejo hides in the logs every value equal to a secret, and `REGISTRY_USER` (`<owner>`) is part of the image name, so it would come out as `image=<REGISTRY_HOST>/***/hnospelaez@...` and could not be copied. |
 | `workflows/deploy.yml` | tags `deploy-hermanospelaez-*` | Copies the signed tag and the image it names to the VPS drop-off over SFTP. The server picks it up from there. |
 
 There are two jobs in `publish-image.yml` on purpose: the token that can write packages is
@@ -69,11 +69,12 @@ details in repository files:
 
 ### Repository-level variables
 
-Define this in the repository settings on Forgejo (**Settings > Actions > Variables**):
+Define these in the repository settings on Forgejo (**Settings > Actions > Variables**):
 
 | Variable | Purpose | Used by |
 | --- | --- | --- |
 | `NUXT_PUBLIC_GTAG_ID` | Public Google Analytics ID embedded in the generated HTML on `main` | `publish-image.yml` (`verify` and `publish-image` jobs) |
+| `NUXT_PUBLIC_UMAMI_WEBSITE_ID` | Public Umami website ID embedded in the generated HTML on `main`; unset means no Umami script | `publish-image.yml` (`verify` and `publish-image` jobs) |
 
 ## Secrets
 

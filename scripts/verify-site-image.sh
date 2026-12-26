@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
 # Checks what the site image really contains, without ever running it. Usage:
 #
-#   scripts/verify-site-image.sh <image-or-tar> <commit> [analytics-id]
+#   scripts/verify-site-image.sh <image-or-tar> <commit> [analytics-id] [umami-website-id]
 #
 # <image-or-tar> is a local image reference (read with `docker save`) or the path of a
 # tar file: either a `docker save` archive or a plain tar of the filesystem (such as
 # `docker build --output type=tar`). <commit> is the full sha the image must have been
 # built from. [analytics-id] is optional; when non-empty, site/index.html must contain
-# `id:"<analytics-id>"`. The script prints the listing and exits non-zero when it finds:
+# `id:"<analytics-id>"`. [umami-website-id] is optional too (pass "" as the 3rd argument to
+# give only this one); when non-empty, site/index.html must contain
+# `data-website-id="<umami-website-id>"`. The script prints the listing and exits non-zero
+# when it finds:
 #
 #   - anything that is not a regular file or a directory (symlinks, hard links, devices),
 #     because a link can point outside /site/ once the files are unpacked on a server
@@ -16,20 +19,22 @@
 #   - git metadata: a `.git` or `.gitmodules` component. `.gitignore`, `.gitattributes`
 #     and `.github` are harmless files and are allowed, as is `.well-known`
 #   - a missing or invalid site/version.json, or one whose commit differs from <commit>
-#   - a missing site/index.html, or a missing analytics ID when [analytics-id] is non-empty
+#   - a missing site/index.html, or a missing ID in it when [analytics-id] or
+#     [umami-website-id] is non-empty
 #
 # Every layer is checked on its own, so a bad file is caught even if a later layer
 # would delete it. Needs bash, tar and node (and docker only for an image reference).
 set -euo pipefail
 
-if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-  echo "Usage: $0 <image-or-tar> <commit> [analytics-id]" >&2
+if [ "$#" -lt 2 ] || [ "$#" -gt 4 ]; then
+  echo "Usage: $0 <image-or-tar> <commit> [analytics-id] [umami-website-id]" >&2
   exit 2
 fi
 
 target=$1
 commit=$2
 analytics_id=${3:-}
+umami_website_id=${4:-}
 
 if [[ ! "$commit" =~ ^[0-9a-f]{40}$ ]]; then
   echo "The expected commit must be a full 40-character lowercase hex sha, got: $commit" >&2
@@ -165,6 +170,14 @@ if [ -n "$analytics_id" ]; then
     exit 1
   fi
   echo "Google Analytics ID present"
+fi
+
+if [ -n "$umami_website_id" ]; then
+  if ! grep -qF "data-website-id=\"$umami_website_id\"" "$work/root/site/index.html"; then
+    echo "FAIL: site/index.html does not carry the Umami website ID ($umami_website_id)" >&2
+    exit 1
+  fi
+  echo "Umami website ID present"
 fi
 
 echo "OK: $target holds only regular files under /site/ and version.json names $commit"
