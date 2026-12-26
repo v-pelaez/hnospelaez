@@ -57,9 +57,10 @@
           interés legítimo en conocer el uso de la web. Registra las páginas visitadas (con su
           dirección completa), la web de procedencia, el idioma, el tamaño de pantalla, el tipo de
           dispositivo, el navegador, el sistema operativo y la ubicación aproximada, que se obtiene
-          de la dirección IP. Umami no guarda la dirección IP. Los datos se almacenan en el mismo
-          servidor que aloja esta web y en sus copias de seguridad, y se usan únicamente con fines
-          estadísticos.
+          de la dirección IP. Umami no guarda la dirección IP: la combina con los datos del
+          navegador para calcular un código que distingue a cada visitante y que cambia cada mes.
+          Los datos se almacenan en el mismo servidor que aloja esta web y en sus copias de
+          seguridad, y se usan únicamente con fines estadísticos.
         </p>
         <p class="mt-4">
           Solo con su consentimiento, utilizamos además Google Analytics 4 (Google LLC, que puede
