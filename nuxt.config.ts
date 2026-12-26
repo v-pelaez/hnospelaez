@@ -10,16 +10,19 @@ export default defineNuxtConfig({
   modules: ["@nuxt/eslint", "@nuxtjs/tailwindcss", "@primevue/nuxt-module", "nuxt-gtag", "@nuxtjs/sitemap"],
 
   // Cookieless statistics (Umami): on every page, whatever the cookie choice. No ID, no script tag.
-  // data-domains makes a copy opened anywhere else (localhost, a preview) record nothing
+  // data-domains makes a copy opened anywhere else (localhost, a preview) record nothing.
+  // async, not defer: deferred scripts share a queue with the app module, so a slow or hung stats
+  // server would block hydration. data-exclude-hash: section links (/#about) must not count as visits
   app: {
     head: {
       script: umamiWebsiteId
         ? [
             {
               src: "https://stats.vpelaez.com/script.js",
-              defer: true,
+              async: true,
               "data-website-id": umamiWebsiteId,
               "data-domains": "hermanospelaez.com",
+              "data-exclude-hash": "true",
             },
           ]
         : [],
