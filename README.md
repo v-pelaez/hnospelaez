@@ -9,10 +9,10 @@ Production corporate website for a local carpentry business, live at **[hermanos
 
 This project migrated the company's web presence from **WordPress** to a **Static Site Generation (SSG)** architecture to meet a tight delivery schedule, eliminate CMS and backend maintenance overhead, and prioritize performance and technical SEO.
 
-- **Zero-backend static showcase:** As an informational showcase for a local SME that requires no authentication or dynamic transactions, backend infrastructure was intentionally omitted. Customer inquiries are handled directly via **WhatsApp** and **`mailto:`** links.
+- **Zero-backend static showcase:** As an informational showcase for a local SME that requires no authentication or dynamic transactions, backend infrastructure was intentionally omitted. Customer inquiries are handled directly via **WhatsApp**, **`tel:`** and **`mailto:`** links.
 - **Data-driven content:** Client entries live in a local typed data file (`app/data/clients.ts`), decoupled from the components, so occasional updates stay simple and version-controlled without a CMS.
 - **Full static prerendering (SSG):** All routes are prerendered at build time with Nuxt and served as static files by Nginx on a VPS.
-- **Privacy-first analytics (GDPR):** Visits are counted with **Umami**, self-hosted and cookieless, on every page. Google Analytics (`nuxt-gtag` and **Google Consent Mode v2**) stays `denied` and is not loaded until the user explicitly consents.
+- **Privacy-first analytics (GDPR):** Visits and clicks on the contact links (WhatsApp, phone, email and copying the address) are counted with **Umami**, self-hosted and cookieless, on every page. Google Analytics (`nuxt-gtag` and **Google Consent Mode v2**) stays `denied` and is not loaded until the user explicitly consents.
 - **Unstyled UI architecture:** Uses **PrimeVue 5** in `unstyled` mode alongside **Tailwind CSS** for full styling control.
 
 ## Tech Stack
