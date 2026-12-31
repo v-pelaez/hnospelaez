@@ -64,11 +64,12 @@
           cookies. Se carga siempre, también si usted rechaza las cookies, y se basa en nuestro
           interés legítimo en conocer el uso de la web. Registra las páginas visitadas, la web de
           procedencia, el idioma, el tamaño de pantalla, el tipo de dispositivo, el navegador, el
-          sistema operativo y la ubicación aproximada, que se obtiene de la dirección IP. Umami no
-          guarda la dirección IP: la combina con los datos del navegador y un valor que cambia cada
-          mes para calcular un código por visitante, que sí guarda. Los datos se almacenan en el
-          mismo servidor que aloja esta web y en sus copias de seguridad, y se usan únicamente con
-          fines estadísticos.
+          sistema operativo y la ubicación aproximada, que se obtiene de la dirección IP. También
+          registra si se pulsan los botones y enlaces de contacto (WhatsApp, teléfono y email), sin
+          guardar el contenido de ningún mensaje. Umami no guarda la dirección IP: la combina con
+          los datos del navegador y un valor que cambia cada mes para calcular un código por
+          visitante, que sí guarda. Los datos se almacenan en el mismo servidor que aloja esta web y
+          en sus copias de seguridad, y se usan únicamente con fines estadísticos.
         </p>
         <p class="mt-4">
           Solo con su consentimiento, utilizamos además Google Analytics 4 (Google LLC, que puede

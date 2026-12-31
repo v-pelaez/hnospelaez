@@ -35,7 +35,11 @@
             </div>
             <div>
               <p class="text-sm text-neutral-400 font-medium mb-1">Teléfono</p>
-              <p class="text-xl text-white font-medium tracking-wide">{{ formattedPhone }}</p>
+              <p class="text-xl text-white font-medium tracking-wide">
+                <a :href="`tel:+${rawPhone}`" @click="trackContact('contact-phone')">
+                  {{ formattedPhone }}
+                </a>
+              </p>
             </div>
           </div>
 
@@ -64,8 +68,16 @@
             <!-- min-w-0 makes the flexbox respect truncate -->
             <div class="flex-1 min-w-0">
               <p class="text-sm text-neutral-400 font-medium mb-1">Email</p>
-              <p class="text-lg text-white font-medium truncate" :title="emailAddress">
-                {{ emailAddress }}
+              <p class="text-lg text-white font-medium">
+                <!-- truncate goes on the link: on the parent it would clip the focus outline -->
+                <a
+                  :href="`mailto:${emailAddress}`"
+                  :title="emailAddress"
+                  class="block w-fit max-w-full truncate"
+                  @click="trackContact('contact-email', { method: 'link' })"
+                >
+                  {{ emailAddress }}
+                </a>
               </p>
             </div>
 
@@ -151,6 +163,7 @@
         target="_blank"
         rel="noopener noreferrer"
         class="inline-flex items-center justify-center gap-3 bg-[#25D366] text-neutral-950 px-10 py-5 rounded-full font-bold text-xl hover:bg-[#20b858] transition-colors shadow-lg shadow-green-900/20 transform hover:-translate-y-1"
+        @click="trackContact('contact-whatsapp')"
       >
         <svg viewBox="0 0 24 24" class="w-7 h-7 fill-current">
           <path
@@ -165,6 +178,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { trackContact } from "../utils/trackContact";
 
 // Keep the raw variable for the URL and create a formatted one for display
 const rawPhone: string = "34635518659";
@@ -185,6 +199,7 @@ const whatsappLink = computed<string>(() => {
 const copyEmailToClipboard = async (): Promise<void> => {
   try {
     await navigator.clipboard.writeText(emailAddress);
+    trackContact("contact-email", { method: "copy" });
 
     isEmailCopied.value = true;
 
